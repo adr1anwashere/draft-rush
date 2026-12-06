@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { getAvailableHeroesForSide, type CompletedRound, type SeriesState } from "../engine/series";
 import { HEROES, type HeroId } from "../engine/heroes";
 import type { Side } from "../engine/types";
@@ -20,11 +20,12 @@ interface DraftScreenProps {
 
 interface ReadyScreenProps {
   readonly onStartGame: () => void;
+  readonly onShowHowTo: () => void;
 }
 
-export function ReadyScreen({ onStartGame }: ReadyScreenProps) {
+export function ReadyScreen({ onStartGame, onShowHowTo }: ReadyScreenProps) {
   return (
-    <section aria-labelledby="ready-title" className="ready-screen">
+    <section aria-labelledby="ready-title" className="ready-screen" tabIndex={-1}>
       <header className="ready-header">
         <p className="eyebrow">{GAME_COPY.draftLabel}</p>
         <h2 id="ready-title">{GAME_COPY.readyTitle}</h2>
@@ -36,9 +37,14 @@ export function ReadyScreen({ onStartGame }: ReadyScreenProps) {
         <p className="ready-rule">{GAME_COPY.noRepeatRule}</p>
       </div>
 
-      <button className="button-primary ready-start-button" onClick={onStartGame} type="button">
-        {GAME_COPY.startGame}
-      </button>
+      <div className="ready-actions">
+        <button className="button-primary ready-start-button" onClick={onStartGame} type="button">
+          {GAME_COPY.startGame}
+        </button>
+        <button className="button-secondary" onClick={onShowHowTo} type="button">
+          {GAME_COPY.howToPlay}
+        </button>
+      </div>
     </section>
   );
 }
@@ -54,8 +60,12 @@ export function DraftScreen({
   onLockIn,
 }: DraftScreenProps) {
   const heroGrid = useRef<HTMLDivElement>(null);
+  const [focusedHeroId, setFocusedHeroId] = useState<HeroId | null>(null);
   const availableHeroes = getAvailableHeroesForSide(series, "player");
   const availableHeroIds = new Set(availableHeroes.map((hero) => hero.id));
+  const rovingHeroId = focusedHeroId && availableHeroIds.has(focusedHeroId)
+    ? focusedHeroId
+    : availableHeroes[0]?.id;
   const previouslyUsedHeroes = new Map<HeroId, number>();
   const pickedThisRound = new Map<HeroId, Side>();
 
@@ -111,7 +121,7 @@ export function DraftScreen({
   }
 
   return (
-    <section aria-label={GAME_COPY.draftScreen} className="draft-screen">
+    <section aria-label={GAME_COPY.draftScreen} className="draft-screen" tabIndex={-1}>
       <div className="draft-board">
         <TeamSlots activeSide={activeSide} picks={series.picks} side="player" />
         <section aria-label={GAME_COPY.heroRoster} className="roster-panel">
@@ -147,9 +157,11 @@ export function DraftScreen({
                   available={isPlayerTurn && availableHeroIds.has(hero.id)}
                   hero={hero}
                   key={hero.id}
+                  onFocus={() => setFocusedHeroId(hero.id)}
                   onSelect={() => onSelectHero(hero.id)}
                   selected={selectedHeroId === hero.id}
                   status={status}
+                  tabIndex={hero.id === rovingHeroId && isPlayerTurn ? 0 : -1}
                 />
               );
             })}
@@ -182,10 +194,15 @@ export function RoundResultScreen({ round, onContinue }: RoundResultScreenProps)
   const playerWon = round.result.winner === "player";
 
   return (
-    <section aria-labelledby="round-result-title" className="result-screen">
+    <section aria-labelledby="round-result-title" className="result-screen" tabIndex={-1}>
       <header className="result-header">
         <p className="eyebrow">{GAME_COPY.roundResult}</p>
-        <h2 className={`result-banner${playerWon ? " is-win" : " is-loss"}`} id="round-result-title">
+        <h2
+          aria-live="polite"
+          className={`result-banner${playerWon ? " is-win" : " is-loss"}`}
+          id="round-result-title"
+          role="status"
+        >
           {GAME_COPY.roundWinner(playerWon ? GAME_COPY.player : GAME_COPY.coach)}
         </h2>
         <p className="result-subtitle">
@@ -227,7 +244,7 @@ export function SeriesResultScreen({
   const playerWon = series.wins.player > series.wins.coach;
 
   return (
-    <section aria-labelledby="series-result-title" className="result-screen series-result-screen">
+    <section aria-labelledby="series-result-title" className="result-screen series-result-screen" tabIndex={-1}>
       <header className="result-header">
         <p className="eyebrow">{GAME_COPY.seriesResult}</p>
         <h2 className={`result-banner${playerWon ? " is-win" : " is-loss"}`} id="series-result-title">

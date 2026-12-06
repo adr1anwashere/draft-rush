@@ -166,7 +166,11 @@ export function DuelReveal({ duel, index }: DuelRevealProps) {
         : GAME_COPY.coach;
 
   return (
-    <li aria-label={GAME_COPY.duelLabel(index + 1)} className="duel-row">
+    <li
+      aria-label={GAME_COPY.duelLabel(index + 1)}
+      className="duel-row"
+      style={{ "--reveal-delay": `${index * 160}ms` } as CSSProperties}
+    >
       <HeroSummary hero={duel.player} score={duel.playerScore} side="player" />
       <div className="duel-verdict">
         <strong>{resultLabel}</strong>

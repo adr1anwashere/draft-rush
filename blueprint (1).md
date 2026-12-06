@@ -254,15 +254,17 @@ Phase 3 passed on 2026-12-06. The user reports Safari works without issues and C
 - [x] The leaderboard persists, survives corrupted storage, and the operator reset works (unit/storage and local browser checks; user accepted evidence on 2026-12-06)
 - [x] Works with storage blocked (the leaderboard just does not save) (injected tests and local browser warning; accepted by the agent under the user's delegation on 2026-12-06)
 
-Phase 4 passed on 2026-12-06; the user accepted the first two gate items and delegated the third to the agent, which accepted the storage evidence. See `DOCUMENTATION-Phase 4-.md`. The implementation is local and uncommitted; no push or deployment was made.
+Phase 4 passed on 2026-12-06; the user accepted the first two gate items and delegated the third to the agent, which accepted the storage evidence. See `DOCUMENTATION-Phase 4-.md`. The implementation is committed locally as `a6fa97b`; no push or deployment was made.
 
 ### Phase 5: Polish (Dec 24-31)
 **Steps:** animation (calm, per `visual-guidelines.md`), synthesized sound with a mute, the coach's note copy, reduced-motion support, accessibility pass, and a how-to overlay (one screen, skippable). **Draft all required documents by Dec 31:** README, `docs/devpost-description.md`, `docs/methodology.md`, `docs/jetbrains-usage.md`.
 **Quality gate 5**
-- [ ] Lighthouse accessibility at least 90; the game is playable by keyboard alone
-- [ ] Color is never the only signal; text meets contrast per `visual-guidelines.md`
-- [ ] Reduced motion respected; sound off by default or easy to mute
-- [ ] All required documents exist in draft form
+- [x] Lighthouse accessibility `100` on the active mobile draft snapshot; a complete best-of-three is playable by keyboard alone (verified 2026-12-06)
+- [x] Color is not the only signal; sampled guideline contrast pairs range from `5.26:1` to `17.42:1` (2026-12-06)
+- [x] Reduced motion is respected; the sound preference is muted by default and can be toggled (2026-12-06)
+- [x] The README, Devpost description, methodology, and JetBrains usage drafts exist
+
+Phase 5 passed locally on 2026-12-06. Its changes remain uncommitted and unpublished; the Vercel preview is still the older Phase 3 build. See `DOCUMENTATION-Phase 5-.md`.
 
 ### Phase 6: Playtests, hardening, QA (Jan 1-5)
 **Steps**
@@ -320,8 +322,8 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 | 1 Engine | [x] | 2026-12-06 | `4b612c3` |
 | 2 AI and simulation | [x] | 2026-12-06 | `5295726` |
 | 3 Playable v0 | [x] | 2026-12-06 | `44b3e26` |
-| 4 Attract and leaderboard | [x] | 2026-12-06 | local, uncommitted |
-| 5 Polish and drafts | [ ] | | |
+| 4 Attract and leaderboard | [x] | 2026-12-06 | `a6fa97b` (local only) |
+| 5 Polish and drafts | [x] | 2026-12-06 | local, uncommitted |
 | 6 Playtests and QA | [ ] | | |
 | 7 Final documents | [ ] | | |
 | 8 Video and package | [ ] | | |

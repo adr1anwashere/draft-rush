@@ -9,6 +9,8 @@ interface HeroCardProps {
   readonly status: string;
   readonly available: boolean;
   readonly selected: boolean;
+  readonly tabIndex: 0 | -1;
+  readonly onFocus: () => void;
   readonly onSelect: () => void;
 }
 
@@ -17,18 +19,21 @@ export function HeroCard({
   status,
   available,
   selected,
+  tabIndex,
+  onFocus,
   onSelect,
 }: HeroCardProps) {
   const beatenRole = ROLES.find((role) => roleBeats(hero.role, role));
 
   return (
     <button
-      aria-label={`${hero.name}, ${hero.role}, ${GAME_COPY.beats} ${beatenRole ?? ""}. ${status}`}
       aria-pressed={selected}
       className={`hero-card${selected ? " is-selected" : ""}`}
       disabled={!available}
+      onFocus={onFocus}
       onClick={onSelect}
       style={{ "--hero-color": hero.color } as CSSProperties}
+      tabIndex={tabIndex}
       type="button"
     >
       <HeroGlyph color={hero.color} shape={hero.shape} size={48} />

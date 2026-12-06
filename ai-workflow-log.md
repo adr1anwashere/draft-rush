@@ -138,7 +138,7 @@
 
 ---
 
-### Phase 4: Attract, leaderboard, and booth behavior (gate passed; local and uncommitted; 2026-12-06)
+### Phase 4: Attract, leaderboard, and booth behavior (gate passed; locally committed; 2026-12-06)
 - **Goal:** Add idle resets, a private local top-five leaderboard, initials validation, booth controls, and robust storage behavior.
 - **JetBrains tool(s) used:** Junie-assisted implementation; project test/lint/build scripts; Chrome DevTools CLI for local browser checks. WebStorm-specific debugger, inspections, refactors, or Git-window use during this phase was not confirmed.
 - **Task given to the agent:** Implement the Phase 4 booth features from `blueprint (1).md`, preserve existing game rules, keep storage local, and verify corrupt/blocked storage behavior.
@@ -148,8 +148,23 @@
 - **How it was fixed:** Passive pointer movement now only refreshes inactivity; a pointer press or keypress starts preparation. Storage reset also attempts to clear each app-owned key independently.
 - **Approximate time:** Not recorded; no time-saved figure is claimed.
 - **Evidence:** `docs/screens/phase-4-attract.png`; `npm test` (61 passing), `npm run lint`, `npm run typecheck`, `npm run build`, and local production-preview checks. Corrupt/blocked storage unit tests and the browser-level blocked-access simulation are documented in `DOCUMENTATION-Phase 4-.md`.
-- **Gate decision:** The user accepted the first two criteria and delegated blocked-storage acceptance to the agent; it was accepted based on the injected failures and visible browser warning. The blueprint tracker is marked passed; no commit, tag, push, or deployment was created.
+- **Gate decision:** The user accepted the first two criteria and delegated blocked-storage acceptance to the agent; it was accepted based on the injected failures and visible browser warning. The blueprint tracker is marked passed. Commit `a6fa97b` records the implementation locally; there is no push or deployment.
 - **Lesson:** Treat passive activity and intentional input as distinct events, and test browser storage failures as part of the booth flow.
+
+---
+
+### Phase 5: Polish and submission drafts (gate passed locally; 2026-12-06)
+- **Goal:** Add calm motion, accessible keyboard interactions, optional sound, reduced-motion support, a skippable guide, and draft project documents.
+- **JetBrains tool(s) used:** Junie-assisted implementation and documentation; project test/lint/typecheck/build scripts; Chrome DevTools CLI for local browser and Lighthouse checks. WebStorm-specific debugger, inspections, refactors, or Git-window use during this phase was not confirmed.
+- **Task given to the agent:** Complete the Phase 5 polish in `blueprint (1).md`, preserve game rules, respect the visual/accessibility guidelines, and create accurate README, Devpost, methodology, and JetBrains-usage drafts.
+- **What worked:** `npm test` (66 tests), lint, strict typecheck, production build, and `git diff --check` passed. Lighthouse active-draft mobile snapshot scored 100 for Accessibility and Best Practices. The keyboard-only browser check finished a best-of-three and returned to preparation; the 12-second countdown was paused only in the temporary browser tab to avoid command latency.
+- **What the AI got wrong:** The first accessibility pass gave hero cards an `aria-label` that replaced their visible text in the accessible name; a first keyboard test assertion also counted the programmatically focusable screen container as a hero button.
+- **How I caught it:** Lighthouse reported label/content mismatch; the test output and keyboard-only browser inspection distinguished the screen container from hero controls. A strict typecheck also caught a removed keyboard-event type import used elsewhere in the component.
+- **How it was fixed:** Removed the redundant hero `aria-label` so visible name/role/counter/state text is announced, narrowed the roster tab-stop test to buttons, restored the type import, and adopted a roving Tab/arrow-key focus pattern. Native dialog behavior keeps keyboard focus contained and restores it after dismissal.
+- **Approximate time:** Not recorded; no time-saved figure is claimed.
+- **Evidence:** `docs/screens/phase-5-how-to.png`; 66 passing tests; Lighthouse Accessibility 100; reduced-motion emulation (screen/duel/timer animations `none`); sampled contrast ratios 5.26:1–17.42:1 and primary button text 12.28:1. Full details are in `DOCUMENTATION-Phase 5-.md`.
+- **Gate decision:** Phase 5 passed locally on 2026-12-06. The Phase 4 commit `a6fa97b` is local only; Phase 5 changes are uncommitted and neither phase was pushed or deployed.
+- **Lesson:** Accessible names should reflect visible labels; keyboard navigation must respect the pick timer, so a large button grid benefits from a roving focus model.
 
 ---
 

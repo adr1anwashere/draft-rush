@@ -1,9 +1,11 @@
 import {
+  useEffect,
   useRef,
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
   type PointerEvent,
+  type SyntheticEvent,
 } from "react";
 import { APP_TITLE, GAME_COPY } from "../content/strings";
 import type { LeaderboardEntry } from "../booth/leaderboard";
@@ -30,6 +32,11 @@ interface InitialsEntryPanelProps {
 
 interface OperatorLogoProps {
   readonly onLongPress: () => void;
+}
+
+interface HowToDialogProps {
+  readonly onClose: () => void;
+  readonly onStartGame: () => void;
 }
 
 export function AttractScreen({ entries, onBegin, onShowLeaderboard }: AttractScreenProps) {
@@ -66,6 +73,73 @@ export function LeaderboardScreen({ entries, onReturnToReady }: LeaderboardScree
         {GAME_COPY.returnToReady}
       </button>
     </section>
+  );
+}
+
+export function HowToDialog({ onClose, onStartGame }: HowToDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+    dialogRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+      if (previousFocus?.isConnected) {
+        previousFocus.focus();
+      }
+    };
+  }, []);
+
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault();
+    onClose();
+  }
+
+  return (
+    <dialog
+      aria-describedby="how-to-steps"
+      aria-labelledby="how-to-title"
+      aria-modal="true"
+      className="operator-reset-dialog how-to-dialog"
+      onCancel={handleCancel}
+      ref={dialogRef}
+      role="dialog"
+    >
+      <button
+        aria-label={GAME_COPY.closeHowTo}
+        className="button-secondary how-to-close"
+        onClick={onClose}
+        type="button"
+      >
+        ×
+      </button>
+      <header>
+        <p className="eyebrow">{GAME_COPY.howToPlay}</p>
+        <h2 id="how-to-title">{GAME_COPY.howToTitle}</h2>
+      </header>
+      <ol className="how-to-list" id="how-to-steps">
+        <li>{GAME_COPY.howToCounter}</li>
+        <li>{GAME_COPY.howToPick}</li>
+        <li>{GAME_COPY.howToLockout}</li>
+      </ol>
+      <div className="how-to-actions">
+        <button className="button-secondary" onClick={onClose} type="button">
+          {GAME_COPY.skipHowTo}
+        </button>
+        <button className="button-primary" onClick={onStartGame} type="button">
+          {GAME_COPY.startGame}
+        </button>
+      </div>
+    </dialog>
   );
 }
 

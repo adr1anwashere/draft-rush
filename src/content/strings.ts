@@ -14,6 +14,13 @@ export const GAME_COPY = {
   readyTitle: "Ready when you are",
   preparationCopy: "Review the rules and role counters first. The pick timer and Normal coach start only when you press Start Game.",
   startGame: "Start Game",
+  howToPlay: "How to play",
+  howToTitle: "Draft in three steps",
+  howToCounter: "Read the role counter cycle: Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard.",
+  howToPick: "On your turn, pick an available hero before the 12-second timer ends, then lock it in. If time runs out, the game chooses an available hero for you.",
+  howToLockout: "No-Repeat rule: heroes you used in an earlier round are locked for you, and a hero picked this round is unavailable to the other side.",
+  skipHowTo: "Skip guide",
+  closeHowTo: "Close how-to guide",
   roundProgress: "Best-of-three round progress",
   roundStatus: (number: number, status: string) => `Round ${number}: ${status}`,
   won: "won",
@@ -88,7 +95,6 @@ export const GAME_COPY = {
   saveScore: "Save score",
   skipScore: "Skip and view leaderboard",
   storageUnavailable: "Local storage is unavailable; scores will not persist after this visit.",
-  soundSetting: (muted: boolean) => `Sound preference: ${muted ? "muted" : "unmuted"}`,
   soundMuted: "Sound muted",
   soundUnmuted: "Sound unmuted",
   fullscreen: "Enter fullscreen",
@@ -101,6 +107,7 @@ export const GAME_COPY = {
   cancel: "Cancel",
   confirmOperatorReset: "Reset booth",
   initialsSavedNotice: "Your score is on the local leaderboard.",
+  soundUnavailable: "Audio is unavailable in this browser; the game remains playable.",
 } as const;
 
 export const COACH_NOTE_COPY = {

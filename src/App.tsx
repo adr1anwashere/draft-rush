@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GAME_COPY } from "./content/strings";
+import { createGameSoundPlayer } from "./audio/synth";
 import { getHero, type HeroId } from "./engine/heroes";
 import { getCurrentDrafter } from "./engine/series";
 import { PICK_TIMER_SECONDS } from "./engine/scoring";
@@ -30,6 +31,7 @@ import {
 import { RoundPips } from "./ui/GameComponents";
 import {
   AttractScreen,
+  HowToDialog,
   InitialsEntryPanel,
   LeaderboardScreen,
   OperatorLogo,
@@ -47,6 +49,9 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 export function App() {
   const gameShellRef = useRef<HTMLElement | null>(null);
   const lastActivityRef = useRef(Date.now());
+  const timerWarningRef = useRef<string | null>(null);
+  const seriesSoundRef = useRef<string | null>(null);
+  const [playGameSound] = useState(() => createGameSoundPlayer());
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
   const [boothData] = useState(() => loadBoothData());
   const [screen, setScreen] = useState<BoothScreen>("ready");
@@ -58,6 +63,7 @@ export function App() {
   const [boothMessage, setBoothMessage] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isOperatorResetOpen, setIsOperatorResetOpen] = useState(false);
+  const [isHowToOpen, setIsHowToOpen] = useState(false);
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [error, setError] = useState("");
@@ -85,6 +91,18 @@ export function App() {
   useEffect(() => {
     gameShellRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }, [screen, series.phase]);
+
+  useEffect(() => {
+    if (screen !== "playing") {
+      return;
+    }
+    const activeScreen = series.phase === "drafting"
+      ? ".draft-screen"
+      : series.phase === "round-result"
+        ? ".result-screen"
+        : ".series-result-screen";
+    gameShellRef.current?.querySelector<HTMLElement>(activeScreen)?.focus();
+  }, [screen, series.phase, series.picks.length]);
 
   useEffect(() => {
     function notePointerDown(event: PointerEvent) {
@@ -126,6 +144,7 @@ export function App() {
         const freshSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
         setSession(freshSession);
         setScreen("attract");
+        setIsHowToOpen(false);
         setSelectedHeroId(null);
         setInitials("");
         setInitialsError("");
@@ -140,6 +159,7 @@ export function App() {
         const freshSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
         setSession(freshSession);
         setScreen("attract");
+        setIsHowToOpen(false);
         setSelectedHeroId(null);
         setInitials("");
         setInitialsError("");
@@ -203,7 +223,40 @@ export function App() {
     return () => window.clearTimeout(timerId);
   }, [isPlayerTurn, series.picks.length, session, timer, turnKey]);
 
+  useEffect(() => {
+    if (!isPlayerTurn || remainingSeconds !== 3) {
+      return;
+    }
+    const warningKey = `${series.draftSeed}:${turnKey}`;
+    if (timerWarningRef.current === warningKey) {
+      return;
+    }
+    timerWarningRef.current = warningKey;
+    playGameSound("timer-warning", muted);
+  }, [isPlayerTurn, muted, playGameSound, remainingSeconds, series.draftSeed, turnKey]);
+
+  useEffect(() => {
+    if (!isStarted || series.phase !== "series-result") {
+      return;
+    }
+    const resultKey = `${series.draftSeed}:${series.wins.player}:${series.wins.coach}`;
+    if (seriesSoundRef.current === resultKey) {
+      return;
+    }
+    seriesSoundRef.current = resultKey;
+    playGameSound(series.wins.player > series.wins.coach ? "win" : "loss", muted);
+  }, [
+    isStarted,
+    muted,
+    playGameSound,
+    series.draftSeed,
+    series.phase,
+    series.wins.coach,
+    series.wins.player,
+  ]);
+
   function startGame() {
+    setIsHowToOpen(false);
     setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
     setScreen("playing");
     setBoothMessage("");
@@ -213,6 +266,7 @@ export function App() {
     const newSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
     setSession(newSession);
     setScreen("ready");
+    setIsHowToOpen(false);
     setTimer({
       turnKey: `${newSession.series.rounds.length}-${newSession.series.picks.length}`,
       seconds: PICK_TIMER_SECONDS,
@@ -229,6 +283,7 @@ export function App() {
 
   function chooseHero(heroId: HeroId) {
     setSelectedHeroId(heroId);
+    playGameSound("pick", muted);
   }
 
   function lockInPick() {
@@ -238,6 +293,7 @@ export function App() {
 
     try {
       setSession(pickPlaytestHero(session, selectedHeroId, remainingSeconds));
+      playGameSound("lock-in", muted);
       setSelectedHeroId(null);
       setAnnouncement("");
       setError("");
@@ -287,6 +343,9 @@ export function App() {
     const saved = saveMutedPreference(nextMuted);
     setMuted(nextMuted);
     setStorageAvailable(saved);
+    if (!nextMuted) {
+      playGameSound("pick", false);
+    }
     if (!saved) {
       setBoothMessage(GAME_COPY.storageUnavailable);
     }
@@ -317,6 +376,7 @@ export function App() {
     setMuted(DEFAULT_MUTED);
     setStorageAvailable(cleared);
     setScreen("attract");
+    setIsHowToOpen(false);
     setIsOperatorResetOpen(false);
     setSelectedHeroId(null);
     setInitials("");
@@ -358,7 +418,6 @@ export function App() {
             </button>
           )}
           <button
-            aria-label={GAME_COPY.soundSetting(muted)}
             aria-pressed={muted}
             className="button-secondary booth-control"
             onClick={toggleMuted}
@@ -407,7 +466,7 @@ export function App() {
           onShowLeaderboard={() => setScreen("leaderboard")}
         />
       ) : screen === "ready" ? (
-        <ReadyScreen onStartGame={startGame} />
+        <ReadyScreen onShowHowTo={() => setIsHowToOpen(true)} onStartGame={startGame} />
       ) : screen === "leaderboard" ? (
         <LeaderboardScreen entries={leaderboard} onReturnToReady={startFreshSeries} />
       ) : series.phase === "drafting" ? (
@@ -463,6 +522,9 @@ export function App() {
           onCancel={() => setIsOperatorResetOpen(false)}
           onConfirm={confirmOperatorReset}
         />
+      )}
+      {screen === "ready" && isHowToOpen && (
+        <HowToDialog onClose={() => setIsHowToOpen(false)} onStartGame={startGame} />
       )}
     </main>
   );

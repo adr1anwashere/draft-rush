@@ -62,11 +62,20 @@ The Devpost/rules/eligibility item is user-confirmed. All five Phase 0 quality g
 - User-reported physical-device result: iPhone XS matches remain playable in Chrome and Safari, with no important content clipped. Safari was reported issue-free; Chrome landscape still shows a white gap on the left. The gap is a known visual limitation and did not block gameplay.
 - See `DOCUMENTATION-Phase 3-.md` for the quality-gate evidence and exact limitation. This documentation update is not committed or deployed.
 
-## Phase 4 development — 2026-12-06 (gate passed; local and uncommitted)
+## Phase 4 development — 2026-12-06 (gate passed; locally committed)
 
 - Added attract/ready/leaderboard screens, 30-second attract and 45-second active-series inactivity behavior, qualifying-score initials entry, a local top five, persisted mute preference, fullscreen control, and three-second operator reset.
 - Leaderboard order is score descending; earlier achievement wins a tie, with alphabetical initials as the final deterministic fallback. An equal fifth-place score does not replace the existing entry.
 - Initials are exactly three ASCII letters. The case-insensitive blocklist is a small, English-focused set of six obvious abusive/profane or extremist strings; it is intentionally not comprehensive. See `DOCUMENTATION-Phase 4-.md` for scope and limitations.
 - Data uses versioned, namespaced `localStorage` keys and tolerates corrupt JSON, invalid entries, blocked storage, and partial reset failures. No account, analytics, or runtime network service was added. The sound preference is persisted; audio cues remain Phase 5 work.
 - Verification: `npm test` (61 tests), lint, strict typecheck/production build, and `git diff --check` passed. In the local production preview, a browser-automated best-of-three saved `RSH` (277 points), survived reload, then was cleared by the confirmed three-second operator reset; both Draft Rush storage keys were absent afterward. Idle thresholds, mute persistence, fullscreen, and a browser-level blocked-storage warning were also checked; `docs/screens/phase-4-attract.png` is the UI screenshot evidence.
-- The user accepted the idle and leaderboard/reset evidence and delegated the blocked-storage decision, which was accepted based on the tests and browser check. The Phase 4 gate and tracker are marked passed; the changes remain uncommitted and were not pushed or deployed.
+- The user accepted the idle and leaderboard/reset evidence and delegated the blocked-storage decision, which was accepted based on the tests and browser check. The Phase 4 gate and tracker are marked passed; implementation commit `a6fa97b` is local and has not been pushed or deployed.
+
+## Phase 5 polish — 2026-12-06 (gate passed locally; unpublished)
+
+- Added calm screen/duel motion, reduced-motion handling, local synthesized sound with a muted default, a keyboard-accessible how-to dialog, visible-text hero names for assistive technology, and a one-tab-stop arrow-key roster.
+- Drafted `README.md`, `docs/devpost-description.md`, and `docs/methodology.md`; updated `docs/jetbrains-usage.md`. The Devpost copy is explicitly a draft and does not claim the local build is live.
+- Verification: 66 tests, lint, strict typecheck, production build, and `git diff --check` passed. Lighthouse mobile snapshot on the draft screen scored 100 Accessibility and 100 Best Practices. Keyboard-only testing completed a full series and returned to preparation; the countdown was paused in the temporary browser tab to avoid automation latency.
+- Reduced-motion emulation showed no screen, duel, or timer animation. Tested contrast ratios for text/accent tokens on ground/panel backgrounds ranged from 5.26:1 to 17.42:1; dark button text on cyan measured 12.28:1. Audio unit tests cover muted, successful, and unavailable Web Audio cases.
+- `docs/screens/phase-5-how-to.png` is the local UI evidence. Lighthouse's non-gating SEO score was 80 due to invalid/missing `robots.txt` handling on the Vite development route; optional Agentic Browsing discovery files are not included.
+- Phase 5 passed locally; changes are uncommitted and unpublished. The existing public preview remains the older Phase 3 build. Phase 4 implementation is recorded in local commit `a6fa97b` and was not pushed or deployed.

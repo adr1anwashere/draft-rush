@@ -1327,7 +1327,7 @@ ol {
 }
 
 .booth-control {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 0.85rem;
 }
@@ -1596,5 +1596,108 @@ ol {
   .postgame-stack {
     min-height: max-content;
     overflow: visible;
+  }
+}
+
+.ready-actions,
+.how-to-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.how-to-dialog {
+  position: relative;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  color: var(--text);
+}
+
+.how-to-dialog::backdrop {
+  background: rgb(5 8 20 / 78%);
+}
+
+.how-to-dialog header {
+  display: grid;
+  gap: 8px;
+  padding-right: 44px;
+}
+
+.how-to-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.how-to-list {
+  display: grid;
+  gap: 12px;
+  padding-left: 1.4rem;
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.how-to-list li::marker {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.how-to-actions {
+  justify-content: flex-end;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes duel-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes timer-pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ready-screen,
+  .draft-screen,
+  .result-screen,
+  .attract-screen,
+  .leaderboard-screen,
+  .postgame-stack {
+    animation: screen-enter 240ms ease-out both;
+  }
+
+  .duel-row {
+    animation: duel-reveal 320ms ease-out both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+
+  .timer-ring.is-warning > span {
+    animation: timer-pulse 1s ease-in-out infinite;
   }
 }

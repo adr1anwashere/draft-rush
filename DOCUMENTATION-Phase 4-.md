@@ -35,4 +35,4 @@ Add the booth-ready attract/reset flow, local top-five scores, three-letter init
 - [x] Local leaderboard persistence/corruption recovery and operator reset verified; user accepted the test evidence on 2026-12-06.
 - [x] Blocked-storage behavior verified by injected failures and a browser-level getter-throw simulation; accepted by the agent under the user's delegation on 2026-12-06.
 
-Phase 4 passed its quality gate on 2026-12-06. The user accepted the first two evidence items and delegated the blocked-storage decision to the agent, which accepted it based on the unit and browser checks. The progress tracker records the gate as passed; Phase 4 changes remain local and uncommitted, with no push or deployment.
+Phase 4 passed its quality gate on 2026-12-06. The user accepted the first two evidence items and delegated the blocked-storage decision to the agent, which accepted it based on the unit and browser checks. The implementation is committed locally as `a6fa97b` on `phase-4-booth` (also the base of `phase-5-polish`); it has not been pushed or deployed.

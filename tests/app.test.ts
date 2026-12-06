@@ -2,11 +2,14 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
+import { startPlaytestSession } from "../src/playtest/session";
 import {
   AttractScreen,
+  HowToDialog,
   InitialsEntryPanel,
   OperatorResetDialog,
 } from "../src/ui/BoothScreens";
+import { DraftScreen } from "../src/ui/GameScreens";
 
 describe("game preparation screen", () => {
   it("shows the role guidance and start action without starting the pick timer", () => {
@@ -21,6 +24,22 @@ describe("game preparation screen", () => {
     expect(markup).toContain("Sound muted");
     expect(markup).not.toContain('role="timer"');
     expect(markup).not.toContain("Choose your hero");
+  });
+
+  it("renders an accessible, skippable how-to dialog", () => {
+    const markup = renderToStaticMarkup(
+      createElement(HowToDialog, {
+        onClose: () => undefined,
+        onStartGame: () => undefined,
+      }),
+    );
+
+    expect(markup).toContain('role="dialog"');
+    expect(markup).toContain('aria-modal="true"');
+    expect(markup).toContain("Draft in three steps");
+    expect(markup).toContain("No-Repeat rule");
+    expect(markup).toContain("Skip guide");
+    expect(markup).toContain("Start Game");
   });
 
   it("shows an attract prompt and an explicit leaderboard entry point", () => {
@@ -61,5 +80,26 @@ describe("game preparation screen", () => {
     expect(initialsMarkup).toContain("Skip and view leaderboard");
     expect(resetMarkup).toContain('role="alertdialog"');
     expect(resetMarkup).toContain("Reset booth data?");
+  });
+});
+
+describe("keyboard hero roster", () => {
+  it("keeps one available hero in the tab order for arrow-key navigation", () => {
+    const { series } = startPlaytestSession(20261206);
+    const markup = renderToStaticMarkup(
+      createElement(DraftScreen, {
+        series,
+        isPlayerTurn: true,
+        activeSide: "player",
+        remainingSeconds: 12,
+        selectedHeroId: null,
+        announcement: "",
+        onSelectHero: () => undefined,
+        onLockIn: () => undefined,
+      }),
+    );
+
+    expect([...markup.matchAll(/<button[^>]*tabindex="0"/g)]).toHaveLength(1);
+    expect([...markup.matchAll(/<button[^>]*tabindex="-1"/g)]).toHaveLength(11);
   });
 });
