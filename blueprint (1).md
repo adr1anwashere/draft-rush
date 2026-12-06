@@ -254,7 +254,7 @@ Phase 3 passed on 2026-12-06. The user reports Safari works without issues and C
 - [x] The leaderboard persists, survives corrupted storage, and the operator reset works (unit/storage and local browser checks; user accepted evidence on 2026-12-06)
 - [x] Works with storage blocked (the leaderboard just does not save) (injected tests and local browser warning; accepted by the agent under the user's delegation on 2026-12-06)
 
-Phase 4 passed on 2026-12-06; the user accepted the first two gate items and delegated the third to the agent, which accepted the storage evidence. See `DOCUMENTATION-Phase 4-.md`. The implementation is committed locally as `a6fa97b`; no push or deployment was made.
+Phase 4 passed on 2026-12-06; the user accepted the first two gate items and delegated the third to the agent, which accepted the storage evidence. See `DOCUMENTATION-Phase 4-.md`. Implementation commit `a6fa97b` is published as an ancestor of the Phase 5 branch preview; Phase 4 was not deployed separately.
 
 ### Phase 5: Polish (Dec 24-31)
 **Steps:** animation (calm, per `visual-guidelines.md`), synthesized sound with a mute, the coach's note copy, reduced-motion support, accessibility pass, and a how-to overlay (one screen, skippable). **Draft all required documents by Dec 31:** README, `docs/devpost-description.md`, `docs/methodology.md`, `docs/jetbrains-usage.md`.
@@ -264,7 +264,7 @@ Phase 4 passed on 2026-12-06; the user accepted the first two gate items and del
 - [x] Reduced motion is respected; the sound preference is muted by default and can be toggled (2026-12-06)
 - [x] The README, Devpost description, methodology, and JetBrains usage drafts exist
 
-Phase 5 passed locally on 2026-12-06. Its changes remain uncommitted and unpublished; the Vercel preview is still the older Phase 3 build. See `DOCUMENTATION-Phase 5-.md`.
+Phase 5 passed on 2026-12-06. Commit `9a3f2a4` is published on `phase-5-polish`; the branch preview <https://draft-rush-git-phase-5-polish-random-team-name1.vercel.app/> is verified live, and GitHub reports the Vercel deployment succeeded. The production domain was not promoted. See `DOCUMENTATION-Phase 5-.md`.
 
 ### Phase 6: Playtests, hardening, QA (Jan 1-5)
 **Steps**
@@ -322,8 +322,8 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 | 1 Engine | [x] | 2026-12-06 | `4b612c3` |
 | 2 AI and simulation | [x] | 2026-12-06 | `5295726` |
 | 3 Playable v0 | [x] | 2026-12-06 | `44b3e26` |
-| 4 Attract and leaderboard | [x] | 2026-12-06 | `a6fa97b` (local only) |
-| 5 Polish and drafts | [x] | 2026-12-06 | local, uncommitted |
+| 4 Attract and leaderboard | [x] | 2026-12-06 | `a6fa97b` (published as Phase 5 ancestor) |
+| 5 Polish and drafts | [x] | 2026-12-06 | `9a3f2a4` (`phase-5-polish` preview) |
 | 6 Playtests and QA | [ ] | | |
 | 7 Final documents | [ ] | | |
 | 8 Video and package | [ ] | | |

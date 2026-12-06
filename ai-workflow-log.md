@@ -148,12 +148,12 @@
 - **How it was fixed:** Passive pointer movement now only refreshes inactivity; a pointer press or keypress starts preparation. Storage reset also attempts to clear each app-owned key independently.
 - **Approximate time:** Not recorded; no time-saved figure is claimed.
 - **Evidence:** `docs/screens/phase-4-attract.png`; `npm test` (61 passing), `npm run lint`, `npm run typecheck`, `npm run build`, and local production-preview checks. Corrupt/blocked storage unit tests and the browser-level blocked-access simulation are documented in `DOCUMENTATION-Phase 4-.md`.
-- **Gate decision:** The user accepted the first two criteria and delegated blocked-storage acceptance to the agent; it was accepted based on the injected failures and visible browser warning. The blueprint tracker is marked passed. Commit `a6fa97b` records the implementation locally; there is no push or deployment.
+- **Gate decision:** The user accepted the first two criteria and delegated blocked-storage acceptance to the agent; it was accepted based on the injected failures and visible browser warning. The blueprint tracker is marked passed. Commit `a6fa97b` is published as an ancestor of the Phase 5 branch commit `9a3f2a4`; the Phase 5 preview includes this implementation, with no separate Phase 4 deployment.
 - **Lesson:** Treat passive activity and intentional input as distinct events, and test browser storage failures as part of the booth flow.
 
 ---
 
-### Phase 5: Polish and submission drafts (gate passed locally; 2026-12-06)
+### Phase 5: Polish and submission drafts (gate passed; branch preview published; 2026-12-06)
 - **Goal:** Add calm motion, accessible keyboard interactions, optional sound, reduced-motion support, a skippable guide, and draft project documents.
 - **JetBrains tool(s) used:** Junie-assisted implementation and documentation; project test/lint/typecheck/build scripts; Chrome DevTools CLI for local browser and Lighthouse checks. WebStorm-specific debugger, inspections, refactors, or Git-window use during this phase was not confirmed.
 - **Task given to the agent:** Complete the Phase 5 polish in `blueprint (1).md`, preserve game rules, respect the visual/accessibility guidelines, and create accurate README, Devpost, methodology, and JetBrains-usage drafts.
@@ -163,7 +163,7 @@
 - **How it was fixed:** Removed the redundant hero `aria-label` so visible name/role/counter/state text is announced, narrowed the roster tab-stop test to buttons, restored the type import, and adopted a roving Tab/arrow-key focus pattern. Native dialog behavior keeps keyboard focus contained and restores it after dismissal.
 - **Approximate time:** Not recorded; no time-saved figure is claimed.
 - **Evidence:** `docs/screens/phase-5-how-to.png`; 66 passing tests; Lighthouse Accessibility 100; reduced-motion emulation (screen/duel/timer animations `none`); sampled contrast ratios 5.26:1–17.42:1 and primary button text 12.28:1. Full details are in `DOCUMENTATION-Phase 5-.md`.
-- **Gate decision:** Phase 5 passed locally on 2026-12-06. The Phase 4 commit `a6fa97b` is local only; Phase 5 changes are uncommitted and neither phase was pushed or deployed.
+- **Gate decision:** Phase 5 passed on 2026-12-06. Implementation and records are committed as `9a3f2a4` and pushed on `phase-5-polish`; the live branch preview is <https://draft-rush-git-phase-5-polish-random-team-name1.vercel.app/>. Browser inspection confirmed the ready/how-to/draft flow and no console errors, and GitHub reports the Vercel deployment succeeded. The production domain was not promoted.
 - **Lesson:** Accessible names should reflect visible labels; keyboard navigation must respect the pick timer, so a large button grid benefits from a roving focus model.
 
 ---

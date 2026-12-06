@@ -1,6 +1,6 @@
 # Draft Devpost description — Draft Rush
 
-> **Draft only.** This copy has not been submitted. Replace or verify the demo link and other submission details after a current public build is available.
+> **Draft only.** This copy has not been submitted. Verify all details and links again before submitting.
 
 ## Tagline
 
@@ -33,5 +33,5 @@ React, TypeScript, Vite, Vitest, original inline SVG hero art, Web Audio API, We
 ## Submission links — to verify before publishing
 
 - Repository: <https://github.com/adr1anwashere/draft-rush>
-- Demo: the currently linked Phase 3 preview is not the local Phase 4/5 build; replace this with a verified current deployment before submission.
+- Demo: [Phase 4/5 branch preview](https://draft-rush-git-phase-5-polish-random-team-name1.vercel.app/) (verify the final URL and access before submission).
 - Video and bonus case study: not prepared yet.

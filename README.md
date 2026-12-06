@@ -2,7 +2,7 @@
 
 Draft Rush is a local, browser-based hero-drafting game. Pick from an original 12-hero roster, use the five-role counter cycle, and try to beat the deterministic Normal coach in a best-of-three series.
 
-> **Development status:** the local working copy includes the Phase 4 booth features and Phase 5 polish. The public Vercel preview below is an older Phase 3 build and does not include the local Phase 4/5 changes. Those changes have not been pushed or deployed.
+> **Deployment status:** Phase 4 and Phase 5 are published on the `phase-5-polish` Vercel branch preview below. This is a preview deployment, not a promotion to the project's production domain.
 
 ## Play
 
@@ -36,7 +36,7 @@ The final balance report covers 90,000 simulated series and records the hero rat
 
 ## Preview
 
-The currently published Phase 3 preview is [draft-rush on Vercel](https://draft-rush-git-phase-3-playable-v0-random-team-name1.vercel.app/). It is not the current local Phase 4/5 build.
+The current Phase 4/5 branch preview is [Draft Rush on Vercel](https://draft-rush-git-phase-5-polish-random-team-name1.vercel.app/). The separate production domain has not been updated.
 
 ## Project documents
 
