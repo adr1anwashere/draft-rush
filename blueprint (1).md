@@ -193,9 +193,9 @@ Each phase lists: **Goal**, **Steps**, a **Kickoff prompt** for your agent, and 
 **Quality gate 0**
 - [x] Registered on Devpost; the rules read; eligibility confirmed
 - [x] WebStorm, Air, and Junie working (a test task completed and logged)
-- [ ] Public repo with MIT license at the root; Vercel project exists
-- [ ] `NOTES.md` has tool versions, dates, and the Vercel address
-- [ ] `ai-workflow-log.md` has its first entry (setup)
+- [x] Public repo with MIT license at the root; Vercel project exists
+- [x] `NOTES.md` has tool versions, dates, and the Vercel address
+- [x] `ai-workflow-log.md` has its first entry (setup), including the exact Junie output, honest time estimate, and reviewed screenshot evidence
 
 ### Phase 1: Scaffold and rules engine (Dec 6-11)
 **Goal:** A correct, tested engine and no UI beyond a placeholder.
@@ -310,7 +310,7 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 
 | Phase | Gate passed | Date | Commit or tag |
 |---|---|---|---|
-| 0 Setup | [ ] | | |
+| 0 Setup | [x] | 2026-12-06 | `54049de` |
 | 1 Engine | [ ] | | |
 | 2 AI and simulation | [ ] | | |
 | 3 Playable v0 | [ ] | | |

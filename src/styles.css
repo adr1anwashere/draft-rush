@@ -1,0 +1,19 @@
+:root {
+  color: #f2f5ff;
+  background: #0a0f24;
+  font-family: sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+main {
+  margin: 2rem auto;
+  max-width: 48rem;
+  padding: 1rem;
+}

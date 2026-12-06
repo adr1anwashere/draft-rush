@@ -19,12 +19,15 @@
 
 | Item | Value |
 |---|---|
-| WebStorm version | Not recorded; the user confirmed WebStorm is installed |
-| Air plugin version | Not recorded; the user confirmed Air is enabled |
+| WebStorm version | Build `WS-263.7307.348` (built 2026-11-23); user checked About on 2026-12-06 |
+| Air plugin version | `263.7307.366-mac-arm64`; user confirmed Air is enabled and checked the version on 2026-12-06 |
 | Junie sign-in and plan (for example free Lite or the hackathon trial) | `Junie by JetBrains` appeared as available and displayed “free”; the user reports the WebStorm test task completed without a trial/payment prompt |
 | Other agents connected through Air (if any) | Not confirmed |
 | Date the JetBrains trial codes arrived | Unknown |
-| Repo | Public repository exists at <https://github.com/adr1anwashere/draft-rush> but is empty; this workspace is not a Git repository and has no configured remote |
+| Node.js / npm | Node.js `v26.12.1`; npm `12.2.2`; verified locally 2026-12-06 |
+| Git | `2.50.1 (Apple Git-155)`; verified locally 2026-12-06 |
+| Repo | Public repository at <https://github.com/adr1anwashere/draft-rush>; default branch `phase-0-setup` contains the seven approved setup files, including the root MIT `LICENSE`; verified 2026-12-06 at commit `54049de` |
+| Vercel | User reports the project was created with domain <https://draft-rush-iota.vercel.app/>; root reportedly returns `404 NOT_FOUND`, so it is not a playable deployment |
 | Process files used | `agent (1).md`, `blueprint (1).md`, `visual-guidelines.md`, and this log (phased, with quality gates) |
 
 ---
@@ -73,17 +76,37 @@
 
 *(Add Phase 0 to Phase 9 here as they are completed.)*
 
-### Phase 0: Registration and setup (in progress; 2026-12-06)
-- **Goal:** Record verified setup evidence and identify what remains before Quality gate 0 can pass.
+### Phase 0: Registration and setup (complete; 2026-12-06)
+- **Goal:** Record verified setup evidence and pass Quality gate 0.
 - **JetBrains tool(s) used:** WebStorm AI Chat with `Junie by JetBrains` selected (test completion confirmed by the user); Air is enabled, but its specific role in the test was not independently confirmed.
-- **Task given to the agent:** Review the Phase 0 status and official eligibility/prize terms, then record confirmed facts without marking the gate complete.
-- **What worked:** The user confirmed Devpost registration, age-of-majority eligibility, JetBrains account access, WebStorm installation, Air enabled, and that the read-only Junie test completed without a trial/payment prompt. The current official rules were checked.
-- **What the AI got wrong:** Not assessed; Phase 0 is still in progress.
-- **How I caught it:** The user reported the test outcome; the setup table had been blank and the workspace check found no Git repository or remote.
-- **How it was fixed:** Added a partial setup record and created `NOTES.md`; the repository URL is now verified, but the GitHub repo is empty. The exact Junie response and screenshot, publishing the local files, and hosting setup are still pending.
-- **Approximate time:** Not tracked; no retrospective estimate recorded.
-- **Evidence:** User confirmations in the conversation; [Official Rules](https://cloud9.devpost.com/rules), reviewed 2026-12-06; public repository page at <https://github.com/adr1anwashere/draft-rush> checked 2026-12-06 and found empty. The user reports the Junie task completed without a payment prompt; its output and screenshot are not yet recorded. No commit evidence yet.
-- **Lesson:** A user-confirmed status is useful evidence, but it does not replace an in-IDE Junie test, repository/hosting verification, or recorded tool versions.
+- **Task given to the agent:** “Read `agent (1).md` and `blueprint (1).md`. Summarize the current Phase 0 status and the next incomplete checklist item. Do not edit any files.”
+- **What worked:** Junie summarized the four checked gate items and identified the first setup entry in `ai-workflow-log.md` as the remaining item. It stated that it did not edit files and did not independently verify the setup.
+- **What the AI got wrong:** My setup notes still described the repository as empty after its initial files had been pushed; I corrected that status after verifying the remote.
+- **How I caught it:** The user shared Junie's actual response, including its verification caveat. I separately verified the pushed remote branch and commit, GitHub's public repository metadata, and the root `LICENSE`.
+- **How it was fixed:** Published the seven approved setup files in commit `54049deb910492d9c894aeb072b6ccdf86285216` on `phase-0-setup` and updated the setup records. The user reports creating a Vercel project at <https://draft-rush-iota.vercel.app/>, whose root currently returns `404 NOT_FOUND`; it is a hosting placeholder, not a playable deployment. The final Junie screenshot was reviewed and is suitable at `docs/screens/phase-0-setup.png`.
+- **Approximate time:** With AI: not tracked. Without AI: the user cannot estimate; time saved is unknown.
+- **Evidence:** User confirmations in the conversation; [Official Rules](https://cloud9.devpost.com/rules), reviewed 2026-12-06; GitHub API confirms the repository is public and `phase-0-setup` is the default branch; remote ref points to commit `54049de`; the root `LICENSE` was fetched from that branch and is MIT. The user-provided Junie summary was recorded verbatim below, and `docs/screens/phase-0-setup.png` was reviewed as suitable. The user reports the Vercel root displays `404 NOT_FOUND`.
+- **Junie output:**
+  > Phase 0 is not yet marked complete: the progress tracker’s Phase 0 gate remains unchecked. In Quality Gate 0, the first four items are checked—Devpost/rules/eligibility, WebStorm/Air/Junie, the public repo with MIT license and Vercel project, and the required NOTES.md details.
+  >
+  > Next incomplete checklist item
+  >
+  > Add the first setup entry to ai-workflow-log.md. It is the only unchecked item in Quality Gate 0. This reflects the checklist’s recorded status; I did not independently verify the completed setup steps. No files were edited.
+- **Lesson:** A checklist summary is not independent proof; record the actual output and keep separate evidence for the setup steps it describes.
+
+---
+
+### Phase 1: Scaffold and rules engine (implementation ready; gate verification pending; 2026-12-06)
+- **Goal:** Scaffold the Vite/React/strict-TypeScript application and implement the tested, UI-independent rules engine.
+- **JetBrains tool(s) used:** Junie-assisted project work and terminal validation. Shared WebStorm npm configurations were added, but running them from WebStorm and reviewing diffs in the IDE are not verified yet.
+- **Task given to the agent:** Implement Phase 1 from `blueprint (1).md`: the 12-hero roster, counter cycle, duels, rounds, draft order, lockout, series flow, scoring, timeout auto-picks, seeded randomness, tests, and CI scaffold; keep the UI as a placeholder.
+- **What worked:** All 28 tests pass. The lockout checks cover all 924 shared six-hero sets and 250 generated asymmetric two-round histories. Engine line coverage is 96.94%; lint, strict typecheck, build, and `npm audit` pass locally.
+- **What the AI got wrong:** The first coverage run was 88.46%, below the 90% gate; the initial typecheck also found a missing CSS declaration and an over-constrained scoring input.
+- **How I caught it:** Vitest coverage and the strict TypeScript check reported the gaps before the quality gate was considered complete.
+- **How it was fixed:** Added negative-input and state-transition tests, raising coverage to 96.94%; added Vite client types and narrowed scoring's input contract. No engine code imports React or browser APIs.
+- **Approximate time:** With AI: not tracked. Without AI: not estimated; no time-saved figure is claimed.
+- **Evidence:** `npm ci`; `npm test` (28 passing); `npm run test:coverage` (96.94% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; `npm audit` (zero vulnerabilities); local Vite request returned HTTP 200. CI and WebStorm toolbar checks are pending. Planned screenshot: `docs/screens/phase-1-engine.png` (not captured yet).
+- **Lesson:** Coverage thresholds surface missing edge paths; a passing happy-path suite alone did not meet the gate.
 
 ---
 
