@@ -110,7 +110,7 @@
 
 ---
 
-### Phase 2: AI coach and balance simulation (balance verified; closeout commit pending; 2026-12-06)
+### Phase 2: AI coach and balance simulation (complete; 2026-12-06)
 - **Goal:** Implement three seeded coach policies, measure hero balance reproducibly, and provide the required Phase 2 human playtest.
 - **JetBrains tool(s) used:** Junie-assisted implementation and documentation; npm tests and simulation; Chrome DevTools CLI browser smoke test. WebStorm use of the shared simulation configuration has not been confirmed.
 - **Task given to the agent:** Implement Easy, Normal, and Hard policies, build a seeded policy-pairing simulator, tune the candidate, and add a local-only harness for the required human check.
@@ -119,8 +119,8 @@
 - **How I caught it:** Per-hero seeded simulation metrics, deterministic policy tests, strict TypeScript validation, and browser inspection of the full best-of-three flow.
 - **How it was fixed:** Measured role/counter-pick-specific AI valuation was added while keeping all hero powers at `3`, the `+0.5/-0.5` combat rule, and the role cycle unchanged. Each side advances its own deterministic seed stream; the result-screen label was corrected. The user approved the linear per-round time-bonus formula and selected `rotating-counter` as default on 2026-12-06.
 - **Approximate time:** Not recorded.
-- **Evidence:** `npm test` (44 passing); `npm run test:coverage` (96.79% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; and `npm run simulate -- --seed=20261206 --series-per-pairing=10000` (90,000 total, 4.05-point starter advantage, hero rates `45.93–53.98%`). The user reported 10 role-aware series (5 player wins, 5 Normal wins); the earlier random 2–8 result is exploratory only. See `docs/balance-report.md`.
-- **Lesson:** Reproducibility alone is not enough: balance needed to be measured across each hero and the starter position. Slot-aware counter valuation brought both simulation targets into range without changing the combat cycle, and hand-play evidence must record the actual strategy as well as the tally. The final report and implementation commit remain to be recorded.
+- **Evidence:** `npm test` (44 passing); `npm run test:coverage` (96.79% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; and `npm run simulate -- --seed=20261206 --series-per-pairing=10000` (90,000 total, 4.05-point starter advantage, hero rates `45.93–53.98%`). The user reported 10 role-aware series (5 player wins, 5 Normal wins); the earlier random 2–8 result is exploratory only. Implementation and report are in commit `5295726`; see `docs/balance-report.md`.
+- **Lesson:** Reproducibility alone is not enough: balance needed to be measured across each hero and the starter position. Counter-pick-specific valuation brought both simulation targets into range without changing the combat cycle, and hand-play evidence must record the actual strategy as well as the tally.
 
 ---
 

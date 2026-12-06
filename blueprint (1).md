@@ -225,10 +225,10 @@ Each phase lists: **Goal**, **Steps**, a **Kickoff prompt** for your agent, and 
 - [x] Every hero's win rate is within 45-55% (45.93–53.98% in the final 90,000-series report, 2026-12-06)
 - [x] The starter's advantage is below 5 points under the adopted `rotating-counter` order (4.05 points in the final 90,000-series report, 2026-12-06)
 - [x] The Normal policy beats Easy clearly and loses sometimes to a strong human strategy (user-reported role-aware 10-series result: 5 human wins, 5 Normal wins; see `docs/balance-report.md`)
-- [ ] The simulation is reproducible from a seed, and the report is committed (reproduced on 2026-12-06; closeout commit pending)
+- [x] The simulation is reproducible from a seed, and the report is committed (reproduced on 2026-12-06; implementation/report commit `5295726`)
 - [x] AI policy tests, lint, typecheck, and build pass (`npm test`: 44 tests, 2026-12-06)
 
-Balance, human-play, and code-verification targets pass. Phase 2 remains in progress only until the verified report and implementation are committed; the progress row stays unchecked until then.
+Phase 2 passed on 2026-12-06: balance, human-play, reproducibility, and code-verification targets are met, and the report and implementation are committed.
 
 ### Phase 3: Playable v0 (Dec 12-18)
 **Goal:** The whole loop is playable online.
@@ -314,7 +314,7 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 |---|---|---|---|
 | 0 Setup | [x] | 2026-12-06 | `54049de` |
 | 1 Engine | [x] | 2026-12-06 | `4b612c3` |
-| 2 AI and simulation | [ ] | | |
+| 2 AI and simulation | [x] | 2026-12-06 | `5295726` |
 | 3 Playable v0 | [ ] | | |
 | 4 Attract and leaderboard | [ ] | | |
 | 5 Polish and drafts | [ ] | | |

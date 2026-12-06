@@ -33,7 +33,7 @@ The current scoring code awards `floor(50 × total player seconds remaining / 36
 - [x] Every hero's win rate is within 45–55% (45.93–53.98% in the final 90,000-series run).
 - [x] The starter's advantage is below 5 percentage points under the selected `rotating-counter` order (4.05 points in the final run).
 - [x] Normal beats Easy and loses sometimes to role-aware human play; the user-reported 10-series retest was 5–5, and the random-choice 2–8 run is exploratory only.
-- [ ] The simulation is reproducible and the report is committed. The command reproduces the recorded results; the closeout commit is pending.
+- [x] The simulation is reproducible and the report is committed. The recorded command reproduces the results; implementation and report are in commit `5295726`.
 - [x] AI policy and simulation checks pass (`npm test`: 44 tests; engine line coverage 96.79%; lint, typecheck, and build pass, 2026-12-06).
 
-The balance, human-play, and code-verification targets are met. Keep the overall Phase 2 gate open until the report and implementation are committed, then record the commit in the project tracker.
+The Phase 2 quality gate passed on 2026-12-06. The implementation and reproducible report are committed as `5295726`, and the progress tracker records that commit.
