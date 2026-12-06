@@ -1277,6 +1277,22 @@ ol {
   }
 }
 
+@media (orientation: landscape) and (max-height: 500px) {
+  .draft-actions {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 2;
+    border-top: 1px solid var(--line);
+    padding: 8px;
+    background: var(--panel);
+    box-shadow: 0 -10px 20px rgb(10 15 36 / 55%);
+  }
+
+  .hero-grid {
+    padding-bottom: 84px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
