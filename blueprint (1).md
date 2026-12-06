@@ -239,11 +239,13 @@ Phase 2 passed on 2026-12-06: balance, human-play, reproducibility, and code-ver
 4. Deploy to Vercel and test on your phone and a laptop.
 **Kickoff prompt:** *"Phase 3. Build the Draft, Round result, and Series result screens exactly per visual-guidelines.md, wired to the engine. Support touch, mouse, and keyboard. No new rules."*
 **Quality gate 3**
-- [ ] A full best-of-three is playable on the live URL
-- [ ] Locked and taken heroes cannot be picked; timeouts auto-pick and say so
-- [ ] Every card shows what it beats; all 12 heroes are distinct by shape, color, and role label
-- [ ] Works at 1280x720, a 768 px tablet, and a phone
-- [ ] Lint, typecheck, tests, and build pass
+- [x] A full best-of-three is playable on the live URL (branch preview: <https://draft-rush-git-phase-3-playable-v0-random-team-name1.vercel.app/>; checked 2026-12-06)
+- [x] Locked and taken heroes cannot be picked; timeouts auto-pick and announce the choice (engine/UI checks)
+- [x] Every card shows its counter; all 12 heroes have distinct shape, color, and role labels
+- [x] Works at 1280x720, a 768 px tablet, and a phone; the user reports the iPhone XS game remains playable without important clipping
+- [x] Lint, typecheck, tests, and build pass (`npm test`: 50 tests, 2026-12-06)
+
+Phase 3 passed on 2026-12-06. The user reports Safari works without issues and Chrome on iPhone XS remains playable; a white gap is still visible along the left side in landscape. It is recorded as a known visual limitation, not a gameplay blocker. See `DOCUMENTATION-Phase 3-.md`.
 
 ### Phase 4: Attract, results, leaderboard, booth behavior (Dec 18-24)
 **Steps:** the attract screen with the idle timer, the 3-letter initials entry (with a blocklist), the local top 5, the inactivity reset, the mute and fullscreen buttons, and the operator reset (long press). All data in `localStorage`, wrapped in try and catch.
@@ -315,7 +317,7 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 | 0 Setup | [x] | 2026-12-06 | `54049de` |
 | 1 Engine | [x] | 2026-12-06 | `4b612c3` |
 | 2 AI and simulation | [x] | 2026-12-06 | `5295726` |
-| 3 Playable v0 | [ ] | | |
+| 3 Playable v0 | [x] | 2026-12-06 | `44b3e26` |
 | 4 Attract and leaderboard | [ ] | | |
 | 5 Polish and drafts | [ ] | | |
 | 6 Playtests and QA | [ ] | | |

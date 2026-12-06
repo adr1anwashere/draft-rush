@@ -3,6 +3,7 @@
 | Feature | What it did | Evidence and status |
 |---|---|---|
 | WebStorm AI Chat with Junie | The user ran a read-only Phase 0 status task; Junie's exact summary is recorded in the workflow log. | `docs/screens/phase-0-setup.png` (reviewed) |
-| Shared npm run configurations | Added project-level Dev, Test, and Build configurations. XML is valid; launching each from WebStorm's toolbar still needs verification. | `.run/Draft Rush - Dev.run.xml`, `.run/Draft Rush - Test.run.xml`, `.run/Draft Rush - Build.run.xml` |
+| Shared npm run configurations | Added project-level Dev, Test, and Build configurations; the user confirmed all three ran successfully from WebStorm's toolbar on 2026-12-06. | `.run/Draft Rush - Dev.run.xml`, `.run/Draft Rush - Test.run.xml`, `.run/Draft Rush - Build.run.xml` |
+| Phase 3 implementation and validation | Junie-assisted UI work; project scripts and browser checks covered the live playable loop and phone-specific layout feedback. WebStorm debugger/inspection/refactor usage for this phase was not confirmed. | `DOCUMENTATION-Phase 3-.md`; commit `44b3e26`; live preview linked there |
 
-The Phase 1 test, lint, typecheck, build, and coverage commands were run in the project terminal, not through WebStorm's test runner. The WebStorm debugger, inspections, quick-fixes, and refactor workflow have not yet been used for this phase.
+The test, lint, typecheck, build, and coverage checks were run with project scripts; the WebStorm debugger, inspections, quick-fixes, and refactor workflow have not been confirmed as used.

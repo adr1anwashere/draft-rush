@@ -124,6 +124,20 @@
 
 ---
 
+### Phase 3: Playable v0 (complete; 2026-12-06)
+- **Goal:** Deploy and verify a responsive, playable best-of-three using the existing engine and Normal coach.
+- **JetBrains tool(s) used:** Junie-assisted implementation and documentation; project scripts and browser checks were used for validation. Use of WebStorm-specific debugger, inspections, or refactor tools during Phase 3 was not confirmed.
+- **Task given to the agent:** Implement the Draft, round-result, and series-result screens; add the preparation screen and sticky phone controls; deploy only after approval and verify the live game.
+- **What worked:** The live branch preview plays the complete loop, including preparation, legal picks, coach turns, results, and restart. The 50-test suite, lint, typecheck, and production build pass.
+- **What the AI got wrong:** Browser emulation did not initially expose the remaining iPhone Chrome landscape white gap.
+- **How I caught it:** The user tested the deployed game on an iPhone XS in Chrome and Safari and reported that the game remains playable without important clipping, but Chrome landscape still has a white gap on the left.
+- **How it was fixed:** Short-screen scrolling, safe-area layout, a sticky role/counter cycle, and a sticky Lock In action were added and deployed. The Chrome landscape gap remains documented as a visual limitation; Safari was reported to work without issues.
+- **Approximate time:** Not recorded.
+- **Evidence:** Live branch preview <https://draft-rush-git-phase-3-playable-v0-random-team-name1.vercel.app/>; implementation commit `44b3e26`; `npm test` (50 tests), `npm run lint`, `npm run typecheck`, and `npm run build`; user-reported iPhone XS checks. See `DOCUMENTATION-Phase 3-.md`.
+- **Lesson:** A responsive emulator pass does not replace physical-device checks; record browser-specific visual differences separately from gameplay failures.
+
+---
+
 ## 6. Screenshot checklist (capture as you go)
 
 - [ ] Air and Junie working inside WebStorm (a task and its diff review)
