@@ -9,6 +9,7 @@ import {
   continuePlaytestRound,
   pickPlaytestHero,
   startPlaytestSession,
+  timeoutPlaytestPick,
 } from "../src/playtest/session";
 
 describe("local playtest session", () => {
@@ -37,12 +38,40 @@ describe("local playtest session", () => {
     expect(nextSession.series.picks[0]).toMatchObject({
       side: "player",
       heroId: selected.id,
+      secondsRemaining: 12,
     });
     expect(nextSession.series.picks[1]).toMatchObject({
       side: "coach",
       heroId: expectedPick.heroId,
     });
     expect(getCurrentDrafter(nextSession.series)).toBe("player");
+  });
+
+  it("records the remaining pick time in the round score input", () => {
+    const session = startPlaytestSession(20261206);
+    const selected = getAvailableHeroesForSide(session.series, "player")[0];
+    if (!selected) {
+      throw new Error("The player should have an available opening pick.");
+    }
+
+    const nextSession = pickPlaytestHero(session, selected.id, 7);
+
+    expect(nextSession.series.picks[0]?.secondsRemaining).toBe(7);
+  });
+
+  it("uses the engine's seeded auto-pick when the player's timer expires", () => {
+    const session = startPlaytestSession(20261206);
+    const nextSession = timeoutPlaytestPick(session);
+    const autoPick = nextSession.series.picks[session.series.picks.length];
+
+    expect(autoPick).toMatchObject({
+      side: "player",
+      autoPicked: true,
+      secondsRemaining: 0,
+    });
+    expect(getCurrentDrafter(nextSession.series)).toBe("player");
+    expect(nextSession.series.draftSeed).toBe(20261206);
+    expect(nextSession.series.seed).not.toBe(nextSession.series.draftSeed);
   });
 
   it("completes a legal best-of-three with Normal turns and lockouts", () => {

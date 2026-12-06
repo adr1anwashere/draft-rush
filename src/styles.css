@@ -221,3 +221,1123 @@ h2 {
     flex-direction: column;
   }
 }
+
+:root {
+  --ground: #0a0f24;
+  --panel: #121a3a;
+  --panel-raised: #182248;
+  --panel-dim: #0f1633;
+  --line: #2a3768;
+  --text: #f2f5ff;
+  --text-soft: #cfd8ff;
+  --text-muted: #9fb0e0;
+  --cyan: #22e3ff;
+  --magenta: #ff3cac;
+  --lime: #b6ff3b;
+  --amber: #ffb020;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--ground);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(34 227 255 / 12%), transparent 48%),
+    radial-gradient(ellipse at 100% 100%, rgb(255 60 172 / 12%), transparent 44%),
+    var(--ground);
+}
+
+button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 1rem;
+  color: var(--text);
+  background: var(--panel-raised);
+  font: 600 1rem "Chakra Petch", Inter, sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+h1,
+h2,
+h3,
+p,
+ol {
+  margin: 0;
+}
+
+.game-shell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: min(100%, 1600px);
+  height: 100dvh;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 0 auto;
+  overflow: hidden;
+  padding: 12px clamp(12px, 2.2vw, 32px) 8px;
+}
+
+.arena-grid {
+  position: absolute;
+  z-index: -1;
+  right: -12%;
+  bottom: -34%;
+  left: -12%;
+  height: 62%;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 68px, rgb(34 227 255 / 14%) 69px 70px),
+    repeating-linear-gradient(0deg, transparent 0 38px, rgb(34 227 255 / 12%) 39px 40px);
+  opacity: 0.55;
+  pointer-events: none;
+  transform: perspective(360px) rotateX(62deg);
+  transform-origin: top center;
+}
+
+.game-header,
+.header-actions,
+.score-bar,
+.round-pips,
+.series-record,
+.roster-heading,
+.draft-actions,
+.role-cycle,
+.role-cycle ol {
+  display: flex;
+  align-items: center;
+}
+
+.game-header {
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.brand-block h1 {
+  margin: -4px 0 0;
+  font: 700 clamp(1.7rem, 3.2vw, 2.6rem)/1 "Chakra Petch", sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.brand-block > p:last-child {
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.eyebrow {
+  color: var(--cyan);
+  font: 700 0.75rem/1.2 "Chakra Petch", sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.header-actions {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.seed-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.seed-label code {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.button-secondary {
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: transparent;
+}
+
+.button-primary {
+  border: 1px solid var(--cyan);
+  color: var(--ground);
+  background: var(--cyan);
+  font-weight: 700;
+}
+
+.button-primary:disabled {
+  border-color: var(--line);
+  color: var(--text-muted);
+  background: var(--panel-dim);
+}
+
+.score-bar {
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px 14px;
+  background: rgb(18 26 58 / 92%);
+}
+
+.round-label,
+.total-score,
+.series-record {
+  color: var(--text-soft);
+  font: 600 0.9rem "Chakra Petch", sans-serif;
+  white-space: nowrap;
+}
+
+.series-record {
+  gap: 6px;
+}
+
+.series-record span:first-child {
+  color: var(--cyan);
+}
+
+.series-record span:last-child {
+  color: var(--magenta);
+}
+
+.total-score strong {
+  margin-left: 5px;
+  color: var(--lime);
+  font-size: 1.15rem;
+}
+
+.round-pips {
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.round-pip {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  color: var(--text-soft);
+  font: 700 0.75rem "Chakra Petch", sans-serif;
+}
+
+.round-pip.is-won {
+  border-color: var(--lime);
+  color: var(--ground);
+  background: var(--lime);
+}
+
+.round-pip.is-lost {
+  border-color: var(--magenta);
+  color: var(--text);
+  background: var(--magenta);
+}
+
+.draft-screen {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.draft-board {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(150px, 0.9fr) minmax(0, 2.6fr) minmax(150px, 0.9fr);
+  gap: 10px;
+}
+
+.team-panel,
+.roster-panel,
+.result-screen,
+.coach-note,
+.stat-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(18 26 58 / 92%);
+}
+
+.team-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.team-panel h2 {
+  color: var(--text-soft);
+  font: 700 0.95rem "Chakra Petch", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.team-player h2 {
+  color: var(--cyan);
+}
+
+.team-coach h2 {
+  color: var(--magenta);
+}
+
+.team-slots {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.team-slot {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  color: var(--text-muted);
+  background: var(--panel-dim);
+}
+
+.team-slot.is-filled {
+  border-style: solid;
+  color: var(--text);
+  background: var(--panel-raised);
+}
+
+.slot-number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-soft);
+  font: 600 0.8rem "Chakra Petch", sans-serif;
+}
+
+.slot-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.slot-copy strong {
+  overflow: hidden;
+  color: var(--text);
+  font: 600 0.85rem "Chakra Petch", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-copy span,
+.slot-status {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.slot-status {
+  align-self: flex-end;
+  white-space: nowrap;
+}
+
+.roster-panel {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 12px;
+}
+
+.roster-heading {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.roster-heading h2 {
+  margin-top: 3px;
+  font: 700 clamp(1.1rem, 2vw, 1.5rem)/1.1 "Chakra Petch", sans-serif;
+}
+
+.muted-copy,
+.coach-tip {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.roster-heading .muted-copy {
+  margin-top: 4px;
+}
+
+.timer-ring {
+  position: relative;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  place-items: center;
+  color: var(--cyan);
+  font: 700 1.35rem "Chakra Petch", sans-serif;
+}
+
+.timer-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-track,
+.timer-progress {
+  fill: none;
+  stroke-width: 5px;
+}
+
+.timer-track {
+  stroke: var(--line);
+}
+
+.timer-progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 220ms linear;
+}
+
+.timer-ring.is-warning {
+  color: var(--amber);
+}
+
+.hero-grid {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.hero-card {
+  display: flex;
+  min-width: 0;
+  min-height: 64px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 4px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.hero-card:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: var(--panel-raised);
+}
+
+.hero-card.is-selected {
+  border: 2px solid var(--hero-color);
+  background: var(--panel-raised);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--hero-color) 40%, transparent);
+}
+
+.hero-card:disabled:not(.is-selected) {
+  opacity: 0.55;
+}
+
+.hero-glyph {
+  display: block;
+  flex: none;
+  color: var(--hero-color, currentColor);
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.hero-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font: 700 0.95rem/1.1 "Chakra Petch", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-role,
+.hero-counter,
+.hero-state {
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.hero-counter {
+  color: var(--hero-color);
+}
+
+.hero-state {
+  color: var(--text-muted);
+}
+
+.draft-actions {
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.draft-actions > div {
+  min-width: 0;
+}
+
+.coach-tip,
+.draft-announcement {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.draft-announcement {
+  margin-top: 3px;
+  color: var(--text-soft);
+}
+
+.lock-in-button,
+.continue-button {
+  min-width: 150px;
+  min-height: 48px;
+}
+
+.role-cycle {
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.role-cycle p {
+  color: var(--text-soft);
+  font: 600 0.78rem "Chakra Petch", sans-serif;
+  text-transform: uppercase;
+}
+
+.role-cycle ol {
+  gap: 5px;
+  padding: 0;
+  list-style: none;
+}
+
+.role-cycle li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cycle-arrow {
+  color: var(--cyan);
+}
+
+.result-screen {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: clamp(12px, 2vh, 22px) clamp(12px, 3vw, 36px);
+  text-align: center;
+}
+
+.result-header {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.result-banner {
+  color: var(--lime);
+  font: 700 clamp(1.7rem, 4vw, 3rem)/1.05 "Chakra Petch", sans-serif;
+  text-transform: uppercase;
+}
+
+.result-banner.is-loss {
+  color: var(--magenta);
+}
+
+.result-subtitle {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.duel-results {
+  display: grid;
+  min-height: 0;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.duel-row {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 0.65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+
+.duel-hero {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+}
+
+.duel-hero-player {
+  text-align: left;
+}
+
+.duel-hero-coach {
+  text-align: right;
+}
+
+.duel-hero-coach .hero-glyph {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.duel-hero-coach .duel-hero-copy {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+
+.duel-hero-coach .duel-score {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.duel-hero-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.duel-hero-copy strong {
+  overflow: hidden;
+  font: 600 0.9rem "Chakra Petch", sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duel-hero-copy span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.duel-score {
+  color: var(--hero-color);
+  font: 700 1rem "Chakra Petch", sans-serif;
+}
+
+.duel-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+}
+
+.duel-verdict strong {
+  color: var(--cyan);
+  font: 700 0.85rem "Chakra Petch", sans-serif;
+  text-transform: uppercase;
+}
+
+.duel-verdict small {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.coach-note {
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.coach-note > p:last-child {
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.continue-button {
+  align-self: center;
+}
+
+.match-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-card {
+  display: grid;
+  min-height: 64px;
+  align-content: center;
+  gap: 3px;
+  padding: 8px;
+}
+
+.stat-card span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.stat-card strong {
+  color: var(--lime);
+  font: 700 1.25rem "Chakra Petch", sans-serif;
+}
+
+.final-round-reveal h3 {
+  margin-bottom: 4px;
+  color: var(--text-soft);
+  font: 600 0.9rem "Chakra Petch", sans-serif;
+}
+
+.privacy-note {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.error-message {
+  border: 1px solid var(--magenta);
+  border-radius: 8px;
+  padding: 8px;
+  color: var(--text);
+  background: var(--panel);
+}
+
+@media (max-width: 960px) {
+  .game-shell {
+    gap: 7px;
+    padding: 8px 12px 6px;
+  }
+
+  .draft-board {
+    grid-template-areas:
+      "player"
+      "roster"
+      "coach";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .team-player {
+    grid-area: player;
+  }
+
+  .roster-panel {
+    grid-area: roster;
+  }
+
+  .team-coach {
+    grid-area: coach;
+  }
+
+  .team-panel {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .team-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 6px;
+  }
+
+  .team-slot {
+    min-height: 48px;
+    padding: 5px;
+  }
+
+  .slot-status {
+    display: none;
+  }
+
+  .draft-screen {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .roster-panel {
+    padding: 8px;
+  }
+
+  .hero-grid {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-shell {
+    gap: 5px;
+    padding: 6px 7px 4px;
+  }
+
+  .game-header {
+    gap: 6px;
+  }
+
+  .brand-block .eyebrow {
+    font-size: 0.75rem;
+  }
+
+  .brand-block h1 {
+    font-size: 1.55rem;
+  }
+
+  .brand-block > p:last-child {
+    font-size: 0.75rem;
+  }
+
+  .header-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .seed-label {
+    font-size: 0.75rem;
+  }
+
+  .seed-label code {
+    font-size: 0.75rem;
+  }
+
+  .new-series-button {
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+
+  .score-bar {
+    min-height: 42px;
+    gap: 5px;
+    padding: 4px 7px;
+  }
+
+  .round-label,
+  .series-record,
+  .total-score {
+    font-size: 0.75rem;
+  }
+
+  .round-pips {
+    gap: 3px;
+  }
+
+  .round-pip {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .series-record {
+    gap: 3px;
+  }
+
+  .total-score strong {
+    font-size: 0.9rem;
+  }
+
+  .draft-board {
+    gap: 5px;
+  }
+
+  .team-panel {
+    grid-template-columns: 4.8rem minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .team-panel h2 {
+    font-size: 0.8rem;
+  }
+
+  .team-slot {
+    min-height: 42px;
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .team-slot .hero-glyph {
+    width: 25px;
+    height: 25px;
+  }
+
+  .slot-number {
+    width: 21px;
+    height: 21px;
+  }
+
+  .slot-copy strong {
+    font-size: 0.75rem;
+  }
+
+  .slot-copy span {
+    font-size: 0.75rem;
+  }
+
+  .roster-panel {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .roster-heading h2 {
+    font-size: 1rem;
+  }
+
+  .roster-heading .eyebrow {
+    font-size: 0.75rem;
+  }
+
+  .roster-heading .muted-copy {
+    max-width: 30ch;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .timer-ring {
+    width: 48px;
+    height: 48px;
+    font-size: 1rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .hero-card {
+    min-height: 48px;
+    gap: 1px;
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .hero-card .hero-glyph {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero-name {
+    font-size: 0.78rem;
+  }
+
+  .hero-role,
+  .hero-counter,
+  .hero-state {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .draft-actions {
+    gap: 5px;
+  }
+
+  .coach-tip,
+  .draft-announcement {
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .lock-in-button,
+  .continue-button {
+    min-width: 106px;
+    min-height: 44px;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+  }
+
+  .role-cycle {
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+
+  .role-cycle p {
+    font-size: 0.75rem;
+  }
+
+  .role-cycle ol {
+    gap: 2px;
+  }
+
+  .role-cycle li {
+    gap: 2px;
+    font-size: 0.75rem;
+  }
+
+  .result-screen {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .result-banner {
+    font-size: 1.6rem;
+  }
+
+  .duel-row {
+    min-height: 48px;
+    grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .duel-hero {
+    grid-template-columns: 25px minmax(0, 1fr) auto;
+    gap: 3px;
+  }
+
+  .duel-hero .hero-glyph {
+    width: 25px;
+    height: 25px;
+  }
+
+  .duel-hero-copy strong {
+    font-size: 0.75rem;
+  }
+
+  .duel-hero-copy span,
+  .duel-score {
+    font-size: 0.75rem;
+  }
+
+  .duel-verdict {
+    font-size: 0.75rem;
+  }
+
+  .duel-verdict strong {
+    font-size: 0.75rem;
+  }
+
+  .duel-verdict small {
+    font-size: 0.75rem;
+  }
+
+  .coach-note {
+    padding: 7px;
+  }
+
+  .coach-note > p:last-child {
+    font-size: 0.75rem;
+  }
+
+  .match-stats {
+    gap: 4px;
+  }
+
+  .stat-card {
+    min-height: 52px;
+    padding: 5px;
+  }
+
+  .stat-card span {
+    font-size: 0.75rem;
+  }
+
+  .stat-card strong {
+    font-size: 1rem;
+  }
+
+  .final-round-reveal h3 {
+    font-size: 0.78rem;
+  }
+
+  .privacy-note {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .game-shell {
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .team-panel,
+  .roster-panel {
+    padding: 7px;
+  }
+
+  .hero-grid {
+    gap: 4px;
+  }
+
+  .hero-card .hero-glyph {
+    width: 34px;
+    height: 34px;
+  }
+
+  .role-cycle {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

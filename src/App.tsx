@@ -1,208 +1,178 @@
-import { useState } from "react";
-import { HEROES, getHero } from "./engine/heroes";
-import type { DuelWinner } from "./engine/duel";
-import {
-  getAvailableHeroesForSide,
-  getCurrentDrafter,
-  type CompletedRound,
-} from "./engine/series";
+import { useEffect, useState } from "react";
+import { APP_TITLE, GAME_COPY } from "./content/strings";
+import { getHero, type HeroId } from "./engine/heroes";
+import { getCurrentDrafter } from "./engine/series";
+import { PICK_TIMER_SECONDS } from "./engine/scoring";
 import type { Side } from "./engine/types";
-import { APP_TITLE, PLAYTEST_COPY } from "./content/strings";
 import {
   continuePlaytestRound,
   pickPlaytestHero,
   startPlaytestSession,
+  timeoutPlaytestPick,
 } from "./playtest/session";
+import {
+  DraftScreen,
+  RoundResultScreen,
+  SeriesResultScreen,
+} from "./ui/GameScreens";
+import { RoundPips } from "./ui/GameComponents";
 
 const FIRST_SEED = 20261206;
 
-function sideLabel(side: Side): string {
-  return side === "player" ? PLAYTEST_COPY.player : PLAYTEST_COPY.coach;
-}
-
-function duelWinnerLabel(winner: DuelWinner): string {
-  return winner === "even" ? PLAYTEST_COPY.even : sideLabel(winner);
-}
-
-function roundResultLabel(round: CompletedRound): string {
-  return `${PLAYTEST_COPY.round} ${round.roundNumber}: ${sideLabel(round.result.winner)} ${PLAYTEST_COPY.winsRound}`;
-}
-
 export function App() {
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
+  const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [error, setError] = useState("");
+  const [timer, setTimer] = useState({ turnKey: "0-0", seconds: PICK_TIMER_SECONDS });
   const { series } = session;
-  const isPlayerTurn =
-    series.phase === "drafting" && getCurrentDrafter(series) === "player";
-  const availableHeroes = isPlayerTurn
-    ? getAvailableHeroesForSide(series, "player")
-    : [];
-  const availableHeroIds = new Set(availableHeroes.map((hero) => hero.id));
-  const previouslyUsedHeroes = new Set(
-    series.rounds.flatMap((round) =>
-      round.picks
-        .filter((pick) => pick.side === "player")
-        .map((pick) => pick.heroId),
-    ),
-  );
-  const pickedThisRound = new Set(series.picks.map((pick) => pick.heroId));
-  const roundNumber = series.rounds.length + 1;
+  const activeSide: Side =
+    series.phase === "drafting" ? getCurrentDrafter(series) : "player";
+  const isPlayerTurn = series.phase === "drafting" && activeSide === "player";
+  const turnKey = `${series.rounds.length}-${series.picks.length}`;
+  const remainingSeconds =
+    timer.turnKey === turnKey ? timer.seconds : PICK_TIMER_SECONDS;
+  const roundNumber =
+    series.phase === "drafting"
+      ? series.rounds.length + 1
+      : (series.rounds.at(-1)?.roundNumber ?? 1);
+  const latestRound = series.rounds.at(-1);
+
+  useEffect(() => {
+    if (!isPlayerTurn) {
+      return;
+    }
+
+    if (timer.turnKey !== turnKey) {
+      setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
+      return;
+    }
+
+    if (timer.seconds === 0) {
+      try {
+        const timedOutSession = timeoutPlaytestPick(session);
+        const timedOutPick = timedOutSession.series.picks[series.picks.length];
+        setSession(timedOutSession);
+        setSelectedHeroId(null);
+        setAnnouncement(
+          GAME_COPY.timeoutAnnouncement(
+            timedOutPick ? getHero(timedOutPick.heroId).name : GAME_COPY.player,
+          ),
+        );
+      } catch {
+        setError(GAME_COPY.continueError);
+      }
+      return;
+    }
+
+    const timerId = window.setTimeout(
+      () =>
+        setTimer((current) =>
+          current.turnKey === turnKey
+            ? { ...current, seconds: current.seconds - 1 }
+            : current,
+        ),
+      1000,
+    );
+    return () => window.clearTimeout(timerId);
+  }, [isPlayerTurn, series.picks.length, session, timer, turnKey]);
 
   function startFreshSeries() {
-    setSession((current) =>
-      startPlaytestSession((current.series.seed + 1) >>> 0),
-    );
+    const newSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
+    setSession(newSession);
+    setTimer({
+      turnKey: `${newSession.series.rounds.length}-${newSession.series.picks.length}`,
+      seconds: PICK_TIMER_SECONDS,
+    });
+    setSelectedHeroId(null);
+    setAnnouncement("");
+    setError("");
   }
 
-  function chooseHero(heroId: (typeof HEROES)[number]["id"]) {
-    setSession((current) => pickPlaytestHero(current, heroId));
+  function chooseHero(heroId: HeroId) {
+    setSelectedHeroId(heroId);
+  }
+
+  function lockInPick() {
+    if (!selectedHeroId) {
+      return;
+    }
+
+    try {
+      setSession(pickPlaytestHero(session, selectedHeroId, remainingSeconds));
+      setSelectedHeroId(null);
+      setAnnouncement("");
+      setError("");
+    } catch {
+      setError(GAME_COPY.continueError);
+    }
   }
 
   function continueRound() {
-    setSession((current) => continuePlaytestRound(current));
+    try {
+      setSession(continuePlaytestRound(session));
+      setSelectedHeroId(null);
+      setAnnouncement("");
+      setError("");
+    } catch {
+      setError(GAME_COPY.continueError);
+    }
   }
 
   return (
-    <main className="playtest">
-      <header className="playtest-header">
-        <p className="eyebrow">{PLAYTEST_COPY.eyebrow}</p>
-        <h1>{APP_TITLE}</h1>
-        <p>{PLAYTEST_COPY.introduction}</p>
-        <p>{PLAYTEST_COPY.instructions}</p>
-        <div className="series-controls">
-          <p>
-            {PLAYTEST_COPY.seed}: <code>{series.seed}</code>
+    <main className="game-shell">
+      <div aria-hidden="true" className="arena-grid" />
+      <header className="game-header">
+        <div className="brand-block">
+          <p className="eyebrow">{GAME_COPY.eyebrow}</p>
+          <h1>{APP_TITLE}</h1>
+          <p>{GAME_COPY.introduction}</p>
+        </div>
+        <div className="header-actions">
+          <p className="seed-label">
+            {GAME_COPY.seed} <code>{series.draftSeed}</code>
           </p>
-          <button type="button" onClick={startFreshSeries}>
-            {PLAYTEST_COPY.newSeries}
+          <button className="button-secondary new-series-button" onClick={startFreshSeries} type="button">
+            {GAME_COPY.newSeries}
           </button>
         </div>
       </header>
 
-      <section className="series-panel" aria-label={PLAYTEST_COPY.seriesScore}>
-        <div className="series-summary">
-          <p>
-            {PLAYTEST_COPY.round} {Math.min(roundNumber, 3)}
-          </p>
-          <p>
-            {PLAYTEST_COPY.player} {series.wins.player} — {PLAYTEST_COPY.coach}{" "}
-            {series.wins.coach}
-          </p>
-          <p>
-            {PLAYTEST_COPY.score}: {series.score}
-          </p>
-        </div>
-
-        <p className="turn-status" aria-live="polite">
-          {series.phase === "series-result"
-            ? series.wins.player > series.wins.coach
-              ? PLAYTEST_COPY.playerWins
-              : PLAYTEST_COPY.coachWins
-            : series.phase === "round-result"
-              ? PLAYTEST_COPY.roundResult
-              : isPlayerTurn
-                ? PLAYTEST_COPY.yourTurn
-                : PLAYTEST_COPY.coachTurn}
+      <section aria-label={GAME_COPY.seriesScore} className="score-bar">
+        <p className="round-label">{GAME_COPY.roundLabel(roundNumber)}</p>
+        <RoundPips rounds={series.rounds} />
+        <p className="series-record">
+          <span>{GAME_COPY.player}</span> {series.wins.player} — {series.wins.coach} <span>{GAME_COPY.coach}</span>
         </p>
-
-        {series.phase === "series-result" && (
-          <h2 className="result-heading">{PLAYTEST_COPY.seriesResult}</h2>
-        )}
-
-        {series.phase === "round-result" && (
-          <button type="button" onClick={continueRound}>
-            {PLAYTEST_COPY.continue} {roundNumber}
-          </button>
-        )}
+        <p className="total-score">
+          {GAME_COPY.score} <strong>{series.score}</strong>
+        </p>
       </section>
 
-      <section className="draft-panel" aria-label={PLAYTEST_COPY.currentPicks}>
-        <div className="panel-heading">
-          <h2>{PLAYTEST_COPY.currentPicks}</h2>
-          {series.phase === "drafting" && (
-            <p>
-              {PLAYTEST_COPY.round} {roundNumber}
-            </p>
-          )}
-        </div>
+      {error && <p aria-live="assertive" className="error-message" role="alert">{error}</p>}
 
-        {series.picks.length === 0 ? (
-          <p className="muted-copy">{PLAYTEST_COPY.noPicks}</p>
-        ) : (
-          <ol className="pick-list">
-            {series.picks.map((pick, index) => (
-              <li key={`${pick.side}-${pick.slot}-${pick.heroId}-${index}`}>
-                {PLAYTEST_COPY.duel} {pick.slot + 1}: {sideLabel(pick.side)} —{" "}
-                {getHero(pick.heroId).name}
-              </li>
-            ))}
-          </ol>
-        )}
+      {series.phase === "drafting" && (
+        <DraftScreen
+          activeSide={activeSide}
+          announcement={announcement}
+          isPlayerTurn={isPlayerTurn}
+          onLockIn={lockInPick}
+          onSelectHero={chooseHero}
+          remainingSeconds={remainingSeconds}
+          selectedHeroId={selectedHeroId}
+          series={series}
+        />
+      )}
 
-        <div className="hero-grid">
-          {HEROES.map((hero) => {
-            const isAvailable = availableHeroIds.has(hero.id);
-            const lockStatus = previouslyUsedHeroes.has(hero.id)
-              ? PLAYTEST_COPY.usedEarlier
-              : pickedThisRound.has(hero.id)
-                ? PLAYTEST_COPY.pickedThisRound
-                : isAvailable
-                  ? PLAYTEST_COPY.available
-                  : series.phase === "drafting"
-                    ? PLAYTEST_COPY.unavailable
-                    : PLAYTEST_COPY.noActiveDraft;
+      {series.phase === "round-result" && latestRound && (
+        <RoundResultScreen onContinue={continueRound} round={latestRound} />
+      )}
 
-            return (
-              <button
-                aria-label={`${hero.name}, ${hero.role}, ${lockStatus}`}
-                className="hero-choice"
-                disabled={!isPlayerTurn || !isAvailable}
-                key={hero.id}
-                onClick={() => chooseHero(hero.id)}
-                style={{ borderColor: hero.color }}
-                type="button"
-              >
-                <span className="hero-name">{hero.name}</span>
-                <span>{hero.role}</span>
-                <span>{hero.shape}</span>
-                <span className="hero-status">{lockStatus}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {series.phase === "series-result" && latestRound && (
+        <SeriesResultScreen onPlayAgain={startFreshSeries} series={series} finalRound={latestRound} />
+      )}
 
-      <section className="rounds-panel" aria-label={PLAYTEST_COPY.completedRounds}>
-        <h2>{PLAYTEST_COPY.completedRounds}</h2>
-        {series.rounds.length === 0 ? (
-          <p className="muted-copy">{PLAYTEST_COPY.noRounds}</p>
-        ) : (
-          <ol className="round-list">
-            {series.rounds.map((round) => (
-              <li className="round-card" key={round.roundNumber}>
-                <h3>{roundResultLabel(round)}</h3>
-                <p>
-                  {PLAYTEST_COPY.starter}: {sideLabel(round.starter)} ·{" "}
-                  {PLAYTEST_COPY.scoreAwarded}: {round.scoreAwarded}
-                </p>
-                <ol className="duel-list">
-                  {round.result.duels.map((duel, index) => (
-                    <li key={`${round.roundNumber}-${index}`}>
-                      {PLAYTEST_COPY.duel} {index + 1}: {duel.player.name} {PLAYTEST_COPY.versus}{" "}
-                      {duel.coach.name} — {duelWinnerLabel(duel.winner)} (
-                      {duel.playerScore}–{duel.coachScore})
-                    </li>
-                  ))}
-                </ol>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <footer className="playtest-footer">
-        <p>{PLAYTEST_COPY.timerNote}</p>
-        <p>{PLAYTEST_COPY.localNote}</p>
-      </footer>
+      <footer className="privacy-note">{GAME_COPY.privacyNote}</footer>
     </main>
   );
 }

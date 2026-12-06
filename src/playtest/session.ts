@@ -7,6 +7,7 @@ import {
   type SeriesState,
 } from "../engine/series";
 import type { HeroId } from "../engine/heroes";
+import { PICK_TIMER_SECONDS } from "../engine/scoring";
 
 export interface PlaytestSession {
   readonly series: SeriesState;
@@ -24,6 +25,7 @@ export function startPlaytestSession(seed: number): PlaytestSession {
 export function pickPlaytestHero(
   session: PlaytestSession,
   heroId: HeroId,
+  secondsRemaining = PICK_TIMER_SECONDS,
 ): PlaytestSession {
   if (
     session.series.phase !== "drafting" ||
@@ -34,7 +36,25 @@ export function pickPlaytestHero(
 
   return advanceCoachTurns({
     ...session,
-    series: applySeriesAction(session.series, { type: "pick", heroId }),
+    series: applySeriesAction(session.series, {
+      type: "pick",
+      heroId,
+      secondsRemaining,
+    }),
+  });
+}
+
+export function timeoutPlaytestPick(session: PlaytestSession): PlaytestSession {
+  if (
+    session.series.phase !== "drafting" ||
+    getCurrentDrafter(session.series) !== "player"
+  ) {
+    throw new InvalidActionError("The human can only time out during the player's turn.");
+  }
+
+  return advanceCoachTurns({
+    ...session,
+    series: applySeriesAction(session.series, { type: "timeout" }),
   });
 }
 
