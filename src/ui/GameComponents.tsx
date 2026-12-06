@@ -131,7 +131,7 @@ export function RoleCycle() {
   return (
     <section aria-label={GAME_COPY.roleCycle} className="role-cycle">
       <p>{GAME_COPY.roleCycle}</p>
-      <ol>
+      <ol aria-label={GAME_COPY.roleCycleHelp}>
         {ROLES.map((role, index) => (
           <li key={role}>
             <span>{role}</span>

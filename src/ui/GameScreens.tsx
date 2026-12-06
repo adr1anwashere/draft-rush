@@ -18,6 +18,31 @@ interface DraftScreenProps {
   readonly onLockIn: () => void;
 }
 
+interface ReadyScreenProps {
+  readonly onStartGame: () => void;
+}
+
+export function ReadyScreen({ onStartGame }: ReadyScreenProps) {
+  return (
+    <section aria-labelledby="ready-title" className="ready-screen">
+      <header className="ready-header">
+        <p className="eyebrow">{GAME_COPY.draftLabel}</p>
+        <h2 id="ready-title">{GAME_COPY.readyTitle}</h2>
+        <p>{GAME_COPY.preparationCopy}</p>
+      </header>
+
+      <div className="ready-guidance">
+        <RoleCycle />
+        <p className="ready-rule">{GAME_COPY.noRepeatRule}</p>
+      </div>
+
+      <button className="button-primary ready-start-button" onClick={onStartGame} type="button">
+        {GAME_COPY.startGame}
+      </button>
+    </section>
+  );
+}
+
 export function DraftScreen({
   series,
   isPlayerTurn,
@@ -99,6 +124,8 @@ export function DraftScreen({
             <TimerRing seconds={remainingSeconds} />
           </div>
 
+          <RoleCycle />
+
           <div
             aria-label={GAME_COPY.heroRoster}
             className="hero-grid"
@@ -142,7 +169,6 @@ export function DraftScreen({
         </section>
         <TeamSlots activeSide={activeSide} picks={series.picks} side="coach" />
       </div>
-      <RoleCycle />
     </section>
   );
 }

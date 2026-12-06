@@ -12,6 +12,7 @@ import {
 } from "./playtest/session";
 import {
   DraftScreen,
+  ReadyScreen,
   RoundResultScreen,
   SeriesResultScreen,
 } from "./ui/GameScreens";
@@ -22,6 +23,7 @@ const FIRST_SEED = 20261206;
 export function App() {
   const gameShellRef = useRef<HTMLElement | null>(null);
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
+  const [isStarted, setIsStarted] = useState(false);
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [error, setError] = useState("");
@@ -29,7 +31,8 @@ export function App() {
   const { series } = session;
   const activeSide: Side =
     series.phase === "drafting" ? getCurrentDrafter(series) : "player";
-  const isPlayerTurn = series.phase === "drafting" && activeSide === "player";
+  const isPlayerTurn =
+    isStarted && series.phase === "drafting" && activeSide === "player";
   const turnKey = `${series.rounds.length}-${series.picks.length}`;
   const remainingSeconds =
     timer.turnKey === turnKey ? timer.seconds : PICK_TIMER_SECONDS;
@@ -82,9 +85,15 @@ export function App() {
     return () => window.clearTimeout(timerId);
   }, [isPlayerTurn, series.picks.length, session, timer, turnKey]);
 
+  function startGame() {
+    setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
+    setIsStarted(true);
+  }
+
   function startFreshSeries() {
     const newSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
     setSession(newSession);
+    setIsStarted(false);
     setTimer({
       turnKey: `${newSession.series.rounds.length}-${newSession.series.picks.length}`,
       seconds: PICK_TIMER_SECONDS,
@@ -126,7 +135,7 @@ export function App() {
   }
 
   return (
-    <main className="game-shell" ref={gameShellRef}>
+    <main className={`game-shell${isStarted ? "" : " is-ready"}`} ref={gameShellRef}>
       <div aria-hidden="true" className="arena-grid" />
       <header className="game-header">
         <div className="brand-block">
@@ -138,26 +147,32 @@ export function App() {
           <p className="seed-label">
             {GAME_COPY.seed} <code>{series.draftSeed}</code>
           </p>
-          <button className="button-secondary new-series-button" onClick={startFreshSeries} type="button">
-            {GAME_COPY.newSeries}
-          </button>
+          {isStarted && (
+            <button className="button-secondary new-series-button" onClick={startFreshSeries} type="button">
+              {GAME_COPY.newSeries}
+            </button>
+          )}
         </div>
       </header>
 
-      <section aria-label={GAME_COPY.seriesScore} className="score-bar">
-        <p className="round-label">{GAME_COPY.roundLabel(roundNumber)}</p>
-        <RoundPips rounds={series.rounds} />
-        <p className="series-record">
-          <span>{GAME_COPY.player}</span> {series.wins.player} — {series.wins.coach} <span>{GAME_COPY.coach}</span>
-        </p>
-        <p className="total-score">
-          {GAME_COPY.score} <strong>{series.score}</strong>
-        </p>
-      </section>
+      {isStarted && (
+        <section aria-label={GAME_COPY.seriesScore} className="score-bar">
+          <p className="round-label">{GAME_COPY.roundLabel(roundNumber)}</p>
+          <RoundPips rounds={series.rounds} />
+          <p className="series-record">
+            <span>{GAME_COPY.player}</span> {series.wins.player} — {series.wins.coach} <span>{GAME_COPY.coach}</span>
+          </p>
+          <p className="total-score">
+            {GAME_COPY.score} <strong>{series.score}</strong>
+          </p>
+        </section>
+      )}
 
       {error && <p aria-live="assertive" className="error-message" role="alert">{error}</p>}
 
-      {series.phase === "drafting" && (
+      {!isStarted ? (
+        <ReadyScreen onStartGame={startGame} />
+      ) : series.phase === "drafting" ? (
         <DraftScreen
           activeSide={activeSide}
           announcement={announcement}
@@ -168,13 +183,13 @@ export function App() {
           selectedHeroId={selectedHeroId}
           series={series}
         />
-      )}
+      ) : null}
 
-      {series.phase === "round-result" && latestRound && (
+      {isStarted && series.phase === "round-result" && latestRound && (
         <RoundResultScreen onContinue={continueRound} round={latestRound} />
       )}
 
-      {series.phase === "series-result" && latestRound && (
+      {isStarted && series.phase === "series-result" && latestRound && (
         <SeriesResultScreen onPlayAgain={startFreshSeries} series={series} finalRound={latestRound} />
       )}
 

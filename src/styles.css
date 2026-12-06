@@ -89,6 +89,10 @@ ol {
     max(clamp(12px, 2.2vw, 32px), env(safe-area-inset-left, 0px));
 }
 
+.game-shell.is-ready {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
 .arena-grid {
   position: absolute;
   z-index: -1;
@@ -178,6 +182,54 @@ ol {
   border-color: var(--line);
   color: var(--text-muted);
   background: var(--panel-dim);
+}
+
+.ready-screen {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(18px, 4vw, 48px);
+  background: rgb(18 26 58 / 92%);
+  text-align: center;
+}
+
+.ready-header {
+  display: grid;
+  max-width: 42rem;
+  justify-items: center;
+  gap: 8px;
+}
+
+.ready-header h2 {
+  font: 700 clamp(1.7rem, 4vw, 2.8rem)/1.05 "Chakra Petch", sans-serif;
+}
+
+.ready-header > p:last-child,
+.ready-rule {
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+
+.ready-guidance {
+  display: grid;
+  width: min(100%, 48rem);
+  justify-items: center;
+  gap: 14px;
+}
+
+.ready-guidance .role-cycle {
+  flex-wrap: wrap;
+}
+
+.ready-start-button {
+  min-width: 190px;
+  min-height: 54px;
+  font-size: 1.1rem;
 }
 
 .score-bar {
@@ -362,7 +414,7 @@ ol {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 8px;
   padding: 12px;
 }
@@ -532,6 +584,10 @@ ol {
   gap: 12px;
   color: var(--text-muted);
   font-size: 0.75rem;
+}
+
+.roster-panel > .role-cycle {
+  justify-content: flex-start;
 }
 
 .role-cycle p {
@@ -1113,6 +1169,10 @@ ol {
     -webkit-overflow-scrolling: touch;
   }
 
+  .game-shell.is-ready {
+    grid-template-rows: auto minmax(max-content, auto) auto;
+  }
+
   .arena-grid {
     display: none;
   }
@@ -1143,24 +1203,13 @@ ol {
 
   .roster-panel {
     min-height: max-content;
-    grid-template-rows: auto auto auto;
-  }
-
-  .draft-actions {
-    position: sticky;
-    bottom: env(safe-area-inset-bottom, 0px);
-    z-index: 2;
-    border-top: 1px solid var(--line);
-    padding: 8px;
-    background: var(--panel);
-    box-shadow: 0 -10px 20px rgb(10 15 36 / 55%);
+    grid-template-rows: auto auto auto auto;
   }
 
   .hero-grid {
     min-height: auto;
     grid-template-rows: repeat(3, minmax(104px, auto));
     gap: 4px;
-    padding-bottom: 84px;
   }
 
   .hero-card {
@@ -1184,8 +1233,47 @@ ol {
 }
 
 @media (max-width: 560px) and (max-height: 700px) {
+  .roster-panel > .role-cycle {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 5px 7px;
+    background: var(--panel);
+    box-shadow: 0 6px 14px rgb(10 15 36 / 45%);
+  }
+
+  .roster-panel > .role-cycle p {
+    font-size: 0.62rem;
+  }
+
+  .roster-panel > .role-cycle ol {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    font-size: 0.62rem;
+  }
+
+  .roster-panel > .role-cycle li {
+    gap: 2px;
+  }
+  .draft-actions {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 2;
+    border-top: 1px solid var(--line);
+    padding: 8px;
+    background: var(--panel);
+    box-shadow: 0 -10px 20px rgb(10 15 36 / 55%);
+  }
+
   .hero-grid {
     grid-template-rows: repeat(4, minmax(104px, auto));
+    padding-bottom: 84px;
   }
 }
 
