@@ -11,8 +11,8 @@ describe("role counter cycle", () => {
         throw new Error("The role cycle must contain every role.");
       }
       expect(roleBeats(current, next)).toBe(true);
-      expect(roleAdvantage(current, next)).toBe(2);
-      expect(roleAdvantage(next, current)).toBe(-2);
+      expect(roleAdvantage(current, next)).toBe(0.5);
+      expect(roleAdvantage(next, current)).toBe(-0.5);
     }
   });
 

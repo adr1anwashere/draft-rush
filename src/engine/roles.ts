@@ -9,12 +9,12 @@ export function roleBeats(attacker: Role, defender: Role): boolean {
   return (defenderIndex - attackerIndex + ROLES.length) % ROLES.length === 1;
 }
 
-export function roleAdvantage(attacker: Role, defender: Role): -2 | 0 | 2 {
+export function roleAdvantage(attacker: Role, defender: Role): -0.5 | 0 | 0.5 {
   if (roleBeats(attacker, defender)) {
-    return 2;
+    return 0.5;
   }
   if (roleBeats(defender, attacker)) {
-    return -2;
+    return -0.5;
   }
   return 0;
 }

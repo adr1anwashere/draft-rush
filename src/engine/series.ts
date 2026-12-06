@@ -1,6 +1,6 @@
 import { getHero, type HeroId } from "./heroes";
 import { getAvailableHeroes, type HeroPick } from "./lockout";
-import { randomIndex } from "./rng";
+import { nextRandom, randomIndex } from "./rng";
 import { resolveRound, type RoundResult } from "./round";
 import {
   PICK_TIMER_SECONDS,
@@ -13,6 +13,28 @@ import { opponentOf, type Side, type SideWins } from "./types";
 
 export const PICKS_PER_SIDE = 3;
 export const PICKS_PER_ROUND = PICKS_PER_SIDE * 2;
+export const DRAFT_ORDER_IDS = [
+  "alternating",
+  "starter-counter",
+  "balanced-counter",
+  "starter-counter-slot1",
+  "starter-counter-slot2",
+  "random-slot-openers",
+  "rotating-counter",
+] as const;
+
+export type DraftOrderId = (typeof DRAFT_ORDER_IDS)[number];
+
+type DraftTurn = "starter" | "other";
+type StaticDraftOrderId = Exclude<DraftOrderId, "random-slot-openers" | "rotating-counter">;
+
+const DRAFT_TURN_ORDERS: Record<StaticDraftOrderId, readonly DraftTurn[]> = {
+  alternating: ["starter", "other", "starter", "other", "starter", "other"],
+  "starter-counter": ["starter", "other", "other", "starter", "other", "starter"],
+  "balanced-counter": ["starter", "other", "starter", "other", "other", "starter"],
+  "starter-counter-slot1": ["other", "starter", "starter", "other", "starter", "other"],
+  "starter-counter-slot2": ["starter", "other", "other", "starter", "starter", "other"],
+};
 
 export type SeriesPhase = "drafting" | "round-result" | "series-result";
 
@@ -33,6 +55,8 @@ export interface CompletedRound {
 
 export interface SeriesState {
   readonly seed: number;
+  readonly draftSeed: number;
+  readonly draftOrder: DraftOrderId;
   readonly phase: SeriesPhase;
   readonly picks: readonly DraftPick[];
   readonly rounds: readonly CompletedRound[];
@@ -52,13 +76,18 @@ export class InvalidActionError extends Error {
   }
 }
 
-export function createSeries(seed: number): SeriesState {
+export function createSeries(
+  seed: number,
+  draftOrder: DraftOrderId = "rotating-counter",
+): SeriesState {
   if (!Number.isSafeInteger(seed)) {
     throw new RangeError("The series seed must be a safe integer.");
   }
 
   return {
     seed: seed >>> 0,
+    draftSeed: seed >>> 0,
+    draftOrder,
     phase: "drafting",
     picks: [],
     rounds: [],
@@ -80,7 +109,41 @@ export function getCurrentDrafter(state: SeriesState): Side {
   }
 
   const starter = getRoundStarter(state.rounds.length + 1);
-  return state.picks.length % 2 === 0 ? starter : opponentOf(starter);
+  const turnOrder = getDraftTurnOrder(state);
+  const turn = turnOrder[state.picks.length];
+  if (!turn) {
+    throw new InvalidActionError("The round draft order has no remaining picks.");
+  }
+  return turn === "starter" ? starter : opponentOf(starter);
+}
+
+function getDraftTurnOrder(state: SeriesState): readonly DraftTurn[] {
+  if (state.draftOrder === "rotating-counter") {
+    const roundNumber = state.rounds.length + 1;
+    const rotationSeed = (state.draftSeed ^ Math.imul(roundNumber, 0x9e3779b1)) >>> 0;
+    const counterSlot = 1 + Math.floor(nextRandom(rotationSeed).value * 2);
+    const turns: DraftTurn[] = [];
+    for (let slot = 0; slot < PICKS_PER_SIDE; slot += 1) {
+      const opener: DraftTurn = slot === counterSlot ? "other" : "starter";
+      turns.push(opener, opener === "starter" ? "other" : "starter");
+    }
+    return turns;
+  }
+
+  if (state.draftOrder !== "random-slot-openers") {
+    return DRAFT_TURN_ORDERS[state.draftOrder];
+  }
+
+  const roundNumber = state.rounds.length + 1;
+  const turns: DraftTurn[] = [];
+  for (let slot = 0; slot < PICKS_PER_SIDE; slot += 1) {
+    const slotSeed =
+      (state.draftSeed ^ Math.imul(roundNumber, 0x9e3779b1) ^ Math.imul(slot + 1, 0x85ebca6b)) >>>
+      0;
+    const opener: DraftTurn = nextRandom(slotSeed).value < 0.5 ? "starter" : "other";
+    turns.push(opener, opener === "starter" ? "other" : "starter");
+  }
+  return turns;
 }
 
 export function getAvailableHeroesForSide(state: SeriesState, side: Side) {
@@ -151,7 +214,7 @@ function pickHero(
     {
       side,
       heroId,
-      slot: Math.floor(state.picks.length / 2),
+      slot: state.picks.filter((pick) => pick.side === side).length,
       autoPicked,
       secondsRemaining: time,
     },

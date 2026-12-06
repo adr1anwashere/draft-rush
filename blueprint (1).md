@@ -110,10 +110,10 @@ Each hero has a hidden **power** value from 1 to 5 (placeholders, tuned by the s
 
 **A duel:** each side's hero in the same slot face off. Score = power + role bonus (+2 if the role beats the opponent's, -2 if it loses, 0 if neutral). Higher wins; equal is "Even."
 **A round:** three duels (slot 1 vs 1, 2 vs 2, 3 vs 3). More duel wins takes the round. If duels are tied, the side that drafted first that round wins (initiative).
-**The draft:** the starter alternates each round (you, AI, you). Picks alternate one at a time (starter, other, starter, other, starter, other). The second picker sees the opponent's hero for that slot, which is a counter-pick advantage that balances the initiative tie-break. **12 seconds per pick**; on timeout the game auto-picks a random available hero and flags it.
+**The draft:** the starter alternates each round (you, AI, you) and keeps initiative on tied rounds. Under the adopted `rotating-counter` order, the starter picks first in two slots and second in one of slots 2 or 3; that counter slot is selected deterministically from the series seed and round number. Picks alternate within each slot, so both sides draft one hero for the duel. The other side picks second in the remaining two slots. **12 seconds per pick**; on timeout the game auto-picks a random available hero and flags it. The user approved this order on 2026-12-06 after seeded simulation.
 **Lockout (Fearless-style):** a hero you used in a round is locked for you in later rounds. Within a round, a hero picked by either side is unavailable to the other. Twelve heroes always leave at least three picks available (a test must prove this).
 **A series:** best of three. Show the pips and, where it fits, the final round's reveal.
-**Scoring (placeholders):** +100 per duel win, +40 per even duel, +150 per round win, +300 for the series, +100 for a perfect round (three duel wins), plus up to +50 per round for time left on your picks.
+**Scoring (placeholders):** +100 per duel win, +40 per even duel, +150 per round win, +300 for the series, +100 for a perfect round (three duel wins), plus a per-round time bonus of `floor(50 × total player seconds remaining across three picks / 36)`, approved 2026-12-06. Each pick allows up to 12 seconds; the bonus is capped at 50 and rounded down once per round.
 **The AI coach:** three policies behind one interface. *Easy* (random), *Normal* (counter-greedy, power-aware, with occasional mistakes), *Hard* (looks ahead at its own lockouts and remaining slots). The booth default is Normal. Easy and Hard are Should-have.
 **The coach's note:** built from templates using the duel results and a few stats. No language model at runtime.
 **Booth behavior:** attract screen after 30 seconds idle; the game resets after 45 seconds of inactivity mid-game; tap or any key to start; large touch targets; a mute button; a fullscreen button; the leaderboard stores the local top 5 with 3-letter initials (with a small blocklist); a long press (3 seconds) on the logo opens operator reset. No accounts, no scrolling.
@@ -207,26 +207,28 @@ Each phase lists: **Goal**, **Steps**, a **Kickoff prompt** for your agent, and 
 5. Record in `NOTES.md` any rule you changed from section 5 and why.
 **Kickoff prompt:** *"Phase 1. Build the engine in src/engine exactly as section 5 of blueprint.md, with seeded randomness and Vitest tests for every rule. No UI. Explain each piece in plain English."*
 **Quality gate 1**
-- [ ] Lint, typecheck, tests, and build pass locally and in CI
-- [ ] Engine coverage is at least 90%
-- [ ] The lockout property test passes
-- [ ] The engine imports nothing from React or the browser
-- [ ] The run configurations work from the WebStorm toolbar
+- [x] Lint, typecheck, tests, and build pass locally and in CI
+- [x] Engine coverage is at least 90%
+- [x] The lockout property test passes
+- [x] The engine imports nothing from React or the browser
+- [x] The run configurations work from the WebStorm toolbar (user confirmed Dev, Test, and Build all succeeded on 2026-12-06)
 
 ### Phase 2: AI coach and balance simulation (Dec 10-14)
 **Goal:** An opponent worth playing, and numbers that prove the game is fair.
 **Steps**
 1. Implement the Easy, Normal, and Hard policies behind one interface.
 2. Build `sim/run.ts`: seeded batches (for example 10,000 series) across policy pairings, reporting each hero's pick rate and win rate, the win rate by starter, and the average series length.
-3. Tune hero powers and role bonus until the targets in section 1 are met. Keep a log of each change and its effect.
+3. Tune hero powers, role bonus, and approved AI draft valuation until the targets in section 1 are met. Keep a log of each change and its effect.
 4. Write the results to `docs/balance-report.md` (tables and the final settings).
 **Kickoff prompt:** *"Phase 2. Build the AI policies and the seeded simulation harness. Report hero win rates, tune the powers to the targets in blueprint.md, and write docs/balance-report.md."*
 **Quality gate 2**
-- [ ] Every hero's win rate is within 45-55% (and never outside 40-60%)
-- [ ] The starter's advantage is below 5 points
-- [ ] The Normal policy beats Easy clearly and loses sometimes to a strong human strategy (check with 10 hand-played series)
-- [ ] The simulation is reproducible from a seed, and the report is committed
-- [ ] AI policy tests pass
+- [x] Every hero's win rate is within 45-55% (45.93–53.98% in the final 90,000-series report, 2026-12-06)
+- [x] The starter's advantage is below 5 points under the adopted `rotating-counter` order (4.05 points in the final 90,000-series report, 2026-12-06)
+- [x] The Normal policy beats Easy clearly and loses sometimes to a strong human strategy (user-reported role-aware 10-series result: 5 human wins, 5 Normal wins; see `docs/balance-report.md`)
+- [ ] The simulation is reproducible from a seed, and the report is committed (reproduced on 2026-12-06; closeout commit pending)
+- [x] AI policy tests, lint, typecheck, and build pass (`npm test`: 44 tests, 2026-12-06)
+
+Balance, human-play, and code-verification targets pass. Phase 2 remains in progress only until the verified report and implementation are committed; the progress row stays unchecked until then.
 
 ### Phase 3: Playable v0 (Dec 12-18)
 **Goal:** The whole loop is playable online.
@@ -311,7 +313,7 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 | Phase | Gate passed | Date | Commit or tag |
 |---|---|---|---|
 | 0 Setup | [x] | 2026-12-06 | `54049de` |
-| 1 Engine | [ ] | | |
+| 1 Engine | [x] | 2026-12-06 | `4b612c3` |
 | 2 AI and simulation | [ ] | | |
 | 3 Playable v0 | [ ] | | |
 | 4 Attract and leaderboard | [ ] | | |

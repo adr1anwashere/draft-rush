@@ -30,10 +30,156 @@ describe("best-of-three draft state machine", () => {
     expect(getRoundStarter(2)).toBe("coach");
     expect(getRoundStarter(3)).toBe("player");
 
-    let state = createSeries(1);
+    let state = createSeries(1, "alternating");
     expect(getCurrentDrafter(state)).toBe("player");
     state = pick(state, "bastion");
     expect(getCurrentDrafter(state)).toBe("coach");
+  });
+
+  it("keeps the default order and supports an opt-in starter-counter experiment", () => {
+    const defaultState = createSeries(2);
+    expect(defaultState.draftOrder).toBe("rotating-counter");
+    expect(getCurrentDrafter(defaultState)).toBe("player");
+
+    let state = createSeries(2, "starter-counter");
+    const roundOrders = [
+      ["player", "coach", "coach", "player", "coach", "player"],
+      ["coach", "player", "player", "coach", "player", "coach"],
+    ] as const;
+    const expectedSlots = [0, 0, 1, 1, 2, 2];
+
+    for (const [roundIndex, expectedOrder] of roundOrders.entries()) {
+      for (const [pickIndex, expectedSide] of expectedOrder.entries()) {
+        const side = getCurrentDrafter(state);
+        expect(side).toBe(expectedSide);
+        const available = getAvailableHeroesForSide(state, side)[0];
+        if (!available) {
+          throw new Error("An experimental draft turn must have an available hero.");
+        }
+        state = pick(state, available.id);
+        expect(state.picks.at(-1)?.slot).toBe(expectedSlots[pickIndex]);
+      }
+
+      if (roundIndex === 0) {
+        state = applySeriesAction(state, { type: "continue" });
+      }
+    }
+
+    state = createSeries(3, "balanced-counter");
+    const balancedOrder = ["player", "coach", "player", "coach", "coach", "player"] as const;
+    for (const [pickIndex, expectedSide] of balancedOrder.entries()) {
+      const side = getCurrentDrafter(state);
+      expect(side).toBe(expectedSide);
+      const available = getAvailableHeroesForSide(state, side)[0];
+      if (!available) {
+        throw new Error("An experimental draft turn must have an available hero.");
+      }
+      state = pick(state, available.id);
+      expect(state.picks.at(-1)?.slot).toBe(expectedSlots[pickIndex]);
+    }
+
+    const singleCounterOrders = [
+      {
+        order: "starter-counter-slot1",
+        sides: ["coach", "player", "player", "coach", "player", "coach"],
+      },
+      {
+        order: "starter-counter-slot2",
+        sides: ["player", "coach", "coach", "player", "player", "coach"],
+      },
+    ] as const;
+    for (const candidate of singleCounterOrders) {
+      state = createSeries(4, candidate.order);
+      for (const [pickIndex, expectedSide] of candidate.sides.entries()) {
+        const side = getCurrentDrafter(state);
+        expect(side).toBe(expectedSide);
+        const available = getAvailableHeroesForSide(state, side)[0];
+        if (!available) {
+          throw new Error("An experimental draft turn must have an available hero.");
+        }
+        state = pick(state, available.id);
+        expect(state.picks.at(-1)?.slot).toBe(expectedSlots[pickIndex]);
+      }
+    }
+  });
+
+  it("pairs one pick from each side in every seeded random slot opener", () => {
+    function draftSides(seed: number) {
+      let state = createSeries(seed, "random-slot-openers");
+      const sides = [];
+      for (let pickIndex = 0; pickIndex < 6; pickIndex += 1) {
+        const side = getCurrentDrafter(state);
+        sides.push(side);
+        const available = getAvailableHeroesForSide(state, side)[0];
+        if (!available) {
+          throw new Error("A randomized draft turn must have an available hero.");
+        }
+        state = pick(state, available.id);
+      }
+
+      return state.picks.map((pick) => ({ side: pick.side, slot: pick.slot }));
+    }
+
+    const first = draftSides(20261206);
+    expect(draftSides(20261206)).toEqual(first);
+    for (let slot = 0; slot < 3; slot += 1) {
+      expect(first.filter((pick) => pick.slot === slot).map((pick) => pick.side).sort()).toEqual(
+        ["coach", "player"],
+      );
+    }
+  });
+
+  it("distributes seeded slot openers across both sides", () => {
+    const starterOpenerCounts = [0, 0, 0];
+
+    for (let seed = 0; seed < 1_000; seed += 1) {
+      let state = createSeries(seed, "random-slot-openers");
+      for (let slot = 0; slot < 3; slot += 1) {
+        const starter = getRoundStarter(1);
+        if (getCurrentDrafter(state) === starter) {
+          starterOpenerCounts[slot] = (starterOpenerCounts[slot] ?? 0) + 1;
+        }
+        for (let pickIndex = 0; pickIndex < 2; pickIndex += 1) {
+          const side = getCurrentDrafter(state);
+          const available = getAvailableHeroesForSide(state, side)[0];
+          if (!available) {
+            throw new Error("A randomized draft turn must have an available hero.");
+          }
+          state = pick(state, available.id);
+        }
+      }
+    }
+
+    for (const count of starterOpenerCounts) {
+      expect(count).toBeGreaterThan(400);
+      expect(count).toBeLessThan(600);
+    }
+  });
+
+  it("rotates the starter counter-pick between the second and third slots", () => {
+    function firstSides(seed: number) {
+      let state = createSeries(seed, "rotating-counter");
+      const sides = [];
+      for (let pickIndex = 0; pickIndex < 6; pickIndex += 2) {
+        sides.push(getCurrentDrafter(state));
+        for (let pairedPick = 0; pairedPick < 2; pairedPick += 1) {
+          const side = getCurrentDrafter(state);
+          const available = getAvailableHeroesForSide(state, side)[0];
+          if (!available) {
+            throw new Error("A rotating draft turn must have an available hero.");
+          }
+          state = pick(state, available.id);
+        }
+      }
+
+      return sides;
+    }
+
+    for (let seed = 0; seed < 100; seed += 1) {
+      const first = firstSides(seed);
+      expect(firstSides(seed)).toEqual(first);
+      expect(first.filter((side) => side === "coach")).toHaveLength(1);
+    }
   });
 
   it("rejects invalid series seeds and round numbers", () => {
@@ -129,7 +275,7 @@ describe("best-of-three draft state machine", () => {
   });
 
   it("ends the series as soon as one side wins twice and awards the series bonus", () => {
-    let state = finishRound(createSeries(10), [
+    let state = finishRound(createSeries(10, "alternating"), [
       "bastion",
       "prism",
       "nova",

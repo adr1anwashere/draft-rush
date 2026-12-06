@@ -38,12 +38,19 @@ Quality gate 0 is **passed** as of 2026-12-06. This record includes user-confirm
 
 The Devpost/rules/eligibility item is user-confirmed. All five Phase 0 quality gate items are now recorded complete; the Vercel domain is a project placeholder that currently returns `404 NOT_FOUND`, not a playable deployment.
 
-## Phase 1 development — 2026-12-06 (verification in progress)
+## Phase 1 development — 2026-12-06 (complete)
 
 - The Vite/React/strict-TypeScript scaffold and pure TypeScript rules engine are implemented on branch `phase-1-engine`; the game UI is still a placeholder.
-- Initial hero power is `3` for all 12 heroes, within the blueprint's placeholder range; balance tuning is deferred to Phase 2. The roster follows the blueprint's explicit role assignments, with distinct shapes and colors.
-- The blueprint caps the pick-time score at 50 but does not define its formula. The current provisional implementation scales that bonus linearly across the player's remaining seconds on all three picks; confirm or tune this in Phase 2.
-- Local checks pass: 28 tests, `96.94%` engine line coverage, lint, strict typecheck, and production build. `npm audit` reports zero vulnerabilities.
+- The Phase 1 baseline hero power was `3` for all 12 heroes. Early Phase 2 tuning temporarily set `Vector` and `Pulse` to `2`; the final measured candidate returns every hero to `3` and records its role/AI valuation in `docs/balance-report.md`.
+- The blueprint caps the pick-time score at 50 per round but does not define its formula. The user approved `floor(50 × total player seconds remaining across three picks / 36)`, rounded once per round; 18 seconds gives 25 points (2026-12-06).
+- Local checks pass: 28 tests, `96.94%` engine line coverage, lint, strict typecheck, and production build. GitHub Actions CI passed on 2026-12-06 for commit `4b612c3` ([run](https://github.com/adr1anwashere/draft-rush/actions/runs/47600132726)). `npm audit` reports zero vulnerabilities.
 - Installed app tool versions are recorded in `package.json` and `package-lock.json`: Vite `8.4.1`, React `19.3.1`, TypeScript `6.0.3`, Vitest `5.1.2`, and ESLint `10.16.0`.
 - `npm ci` warned that the optional `fsevents` install script was blocked by npm's install-script policy. The production build and local Vite server both worked; no vulnerability was reported.
-- The GitHub Actions workflow exists but has not run in CI. Shared WebStorm npm configurations exist under `.run/` and are XML-valid, but their toolbar execution has not been verified in WebStorm. Quality gate 1 remains open until those checks and the public diff review are complete.
+- The GitHub Actions workflow passed for commit `4b612c3`. The user confirmed that the shared WebStorm `Draft Rush — Dev`, `Draft Rush — Test`, and `Draft Rush — Build` configurations all ran successfully from the toolbar on 2026-12-06 after stopping the old Vite process and reloading the project. Quality gate 1 is complete.
+
+## Phase 2 development — 2026-12-06 (balance verified; closeout commit pending)
+
+- Easy, Normal, and Hard policies and the seeded simulation harness are implemented. The final candidate run covers 10,000 series per ordered policy pairing (90,000 total), seed `20261206`; exact pairings and hero metrics are in `docs/balance-report.md`.
+- The final candidate uses power `3` for all heroes, combat role advantage `+0.5/-0.5`, and the selected `rotating-counter` order. Measured role and counter-pick AI valuation values are listed in the report. The final starter advantage is `4.05` points and hero rates are `45.93–53.98%`; all simulation balance targets pass. Historical alternating and earlier rotating-counter results remain labeled as such.
+- The local-only browser harness passed a complete best-of-three smoke test, including Normal turns, lockouts, results, and a fresh seeded series. The user-reported role-aware 10-series retest was 5 player wins and 5 Normal wins; the method adapted to Normal's revealed hero and used an available matching or two-positions-away role when a preferred role was unavailable. The earlier random-choice 2–8 run is exploratory only.
+- Final verification on 2026-12-06: `npm test` (44 tests), `npm run test:coverage` (96.79% engine line coverage), `npm run lint`, `npm run typecheck`, `npm run build`, and `npm run simulate -- --seed=20261206 --series-per-pairing=10000` all pass. The simulation reproduces a `4.05`-point starter advantage and `45.93–53.98%` hero win-rate range. The quality-gate records are updated; the closeout commit remains pending.

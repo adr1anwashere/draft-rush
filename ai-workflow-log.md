@@ -96,17 +96,31 @@
 
 ---
 
-### Phase 1: Scaffold and rules engine (implementation ready; gate verification pending; 2026-12-06)
+### Phase 1: Scaffold and rules engine (complete; 2026-12-06)
 - **Goal:** Scaffold the Vite/React/strict-TypeScript application and implement the tested, UI-independent rules engine.
-- **JetBrains tool(s) used:** Junie-assisted project work and terminal validation. Shared WebStorm npm configurations were added, but running them from WebStorm and reviewing diffs in the IDE are not verified yet.
+- **JetBrains tool(s) used:** Junie-assisted project work and terminal validation. The user confirmed running the shared Dev, Test, and Build configurations successfully from WebStorm's toolbar after stopping the stale Vite process and reloading the project.
 - **Task given to the agent:** Implement Phase 1 from `blueprint (1).md`: the 12-hero roster, counter cycle, duels, rounds, draft order, lockout, series flow, scoring, timeout auto-picks, seeded randomness, tests, and CI scaffold; keep the UI as a placeholder.
 - **What worked:** All 28 tests pass. The lockout checks cover all 924 shared six-hero sets and 250 generated asymmetric two-round histories. Engine line coverage is 96.94%; lint, strict typecheck, build, and `npm audit` pass locally.
 - **What the AI got wrong:** The first coverage run was 88.46%, below the 90% gate; the initial typecheck also found a missing CSS declaration and an over-constrained scoring input.
 - **How I caught it:** Vitest coverage and the strict TypeScript check reported the gaps before the quality gate was considered complete.
 - **How it was fixed:** Added negative-input and state-transition tests, raising coverage to 96.94%; added Vite client types and narrowed scoring's input contract. No engine code imports React or browser APIs.
 - **Approximate time:** With AI: not tracked. Without AI: not estimated; no time-saved figure is claimed.
-- **Evidence:** `npm ci`; `npm test` (28 passing); `npm run test:coverage` (96.94% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; `npm audit` (zero vulnerabilities); local Vite request returned HTTP 200. CI and WebStorm toolbar checks are pending. Planned screenshot: `docs/screens/phase-1-engine.png` (not captured yet).
-- **Lesson:** Coverage thresholds surface missing edge paths; a passing happy-path suite alone did not meet the gate.
+- **Evidence:** `npm ci`; `npm test` (28 Phase 1 tests passing); `npm run test:coverage` (96.94% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; `npm audit` (zero vulnerabilities); local Vite request returned HTTP 200; GitHub Actions passed for commit `4b612c3` ([run 47600132726](https://github.com/adr1anwashere/draft-rush/actions/runs/47600132726)). The user confirmed all three shared run configurations succeeded from the WebStorm toolbar on 2026-12-06.
+- **Lesson:** Coverage thresholds surface missing edge paths; a passing happy-path suite alone did not meet the gate. The stale Vite server also had to be stopped before the Dev configuration could start cleanly.
+
+---
+
+### Phase 2: AI coach and balance simulation (balance verified; closeout commit pending; 2026-12-06)
+- **Goal:** Implement three seeded coach policies, measure hero balance reproducibly, and provide the required Phase 2 human playtest.
+- **JetBrains tool(s) used:** Junie-assisted implementation and documentation; npm tests and simulation; Chrome DevTools CLI browser smoke test. WebStorm use of the shared simulation configuration has not been confirmed.
+- **Task given to the agent:** Implement Easy, Normal, and Hard policies, build a seeded policy-pairing simulator, tune the candidate, and add a local-only harness for the required human check.
+- **What worked:** The final `rotating-counter` run used seed `20261206`, 10,000 series for each of nine ordered pairings (90,000 total), and measured a 4.05-point starter advantage with all hero rates in 45.93–53.98%. A complete browser smoke test verified coach turns, legal picks, lockouts, round/series results, and a fresh seeded series. The user-reported role-aware 10-series playtest was 5–5; Normal lost five series.
+- **What the AI got wrong:** Power-only and global role-value trials could not meet both balance targets together; several alternatives overcorrected role matchups. The first browser walkthrough also revealed an off-by-one round label.
+- **How I caught it:** Per-hero seeded simulation metrics, deterministic policy tests, strict TypeScript validation, and browser inspection of the full best-of-three flow.
+- **How it was fixed:** Measured role/counter-pick-specific AI valuation was added while keeping all hero powers at `3`, the `+0.5/-0.5` combat rule, and the role cycle unchanged. Each side advances its own deterministic seed stream; the result-screen label was corrected. The user approved the linear per-round time-bonus formula and selected `rotating-counter` as default on 2026-12-06.
+- **Approximate time:** Not recorded.
+- **Evidence:** `npm test` (44 passing); `npm run test:coverage` (96.79% engine lines); `npm run lint`; `npm run typecheck`; `npm run build`; and `npm run simulate -- --seed=20261206 --series-per-pairing=10000` (90,000 total, 4.05-point starter advantage, hero rates `45.93–53.98%`). The user reported 10 role-aware series (5 player wins, 5 Normal wins); the earlier random 2–8 result is exploratory only. See `docs/balance-report.md`.
+- **Lesson:** Reproducibility alone is not enough: balance needed to be measured across each hero and the starter position. Slot-aware counter valuation brought both simulation targets into range without changing the combat cycle, and hand-play evidence must record the actual strategy as well as the tally. The final report and implementation commit remain to be recorded.
 
 ---
 

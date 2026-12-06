@@ -10,7 +10,7 @@ Create the Vite, React, strict TypeScript scaffold and implement the core rules 
 - Added all 12 blueprint heroes with unique shapes and colors, the five-role counter cycle, duel and round resolution, initiative tie-break, draft order, per-side Fearless-style lockout, seeded timeout picks, best-of-three state transitions, and scoring.
 - Kept the engine independent of React and browser APIs. The seeded generator uses no `Math.random`.
 - Added 28 tests across eight suites, including all 924 shared six-hero lockout sets and 250 generated asymmetric two-round histories.
-- The UI is intentionally only a placeholder. The initial power values are all `3` and remain subject to Phase 2 balance tuning.
+- The UI is intentionally only a placeholder. The Phase 1 baseline power values were all `3`; Phase 2's provisional balance candidate is documented separately.
 
 ## Verification completed locally
 
@@ -18,24 +18,25 @@ Create the Vite, React, strict TypeScript scaffold and implement the core rules 
 - `npm test`: 28 tests passed.
 - `npm run test:coverage`: engine line coverage `96.94%` (the threshold is 90%).
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed.
+- GitHub Actions CI passed for commit `4b612c3` ([run 47600132726](https://github.com/adr1anwashere/draft-rush/actions/runs/47600132726)).
 - `npm audit`: zero vulnerabilities.
 - The local Vite page returned HTTP 200.
 - The engine source has no React, browser API, or `Math.random` references.
 
-## Provisional scoring interpretation
+## Approved scoring interpretation
 
-The blueprint sets a maximum 50-point time bonus but does not define its scaling. The current implementation awards that bonus linearly based on the total time remaining across the player's three picks. Confirm or tune this before Phase 2 balance decisions.
+The blueprint sets a maximum 50-point time bonus per round but does not define its scaling. The implementation sums the player's remaining seconds across the three picks (12 seconds maximum each, 36 total), then awards `floor(50 × remainingSeconds / 36)` once for the round. For example, 18 seconds remaining in total gives 25 points; 36 seconds gives 50; zero gives 0. The user approved this linear, per-round interpretation on 2026-12-06; it is not a series-wide bonus.
 
 ## Quality gate 1 status
 
 - [x] Local lint, typecheck, tests, and build pass.
-- [ ] GitHub Actions CI has passed; the workflow exists but has not been triggered from a push.
+- [x] GitHub Actions CI has passed.
 - [x] Engine line coverage exceeds 90%.
 - [x] Lockout property tests pass.
 - [x] Engine imports no React or browser APIs.
-- [ ] Dev/Test/Build configurations have been run from WebStorm's toolbar; their XML is valid, but IDE execution is not yet confirmed.
+- [x] User confirmed running `Draft Rush — Dev`, `Draft Rush — Test`, and `Draft Rush — Build` successfully from WebStorm's toolbar on 2026-12-06, after stopping the stale Vite server and reloading the project.
 
-The gate remains open until CI and WebStorm run configurations are verified. No Phase 1 completion is recorded in the blueprint progress tracker yet.
+Quality gate 1 is complete. The user confirmed that all three shared configurations succeeded from the WebStorm toolbar; the earlier duplicate-Vite message was resolved by stopping the existing server and reloading the project. The blueprint progress tracker is updated to record Phase 1 as passed.
 
 ## Environment note
 

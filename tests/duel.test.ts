@@ -6,8 +6,8 @@ describe("duel resolution", () => {
   it("adds the role counter bonus to power", () => {
     const result = resolveDuel(hero("bastion"), hero("prism"));
 
-    expect(result.playerScore).toBe(5);
-    expect(result.coachScore).toBe(1);
+    expect(result.playerScore).toBe(3.5);
+    expect(result.coachScore).toBe(2.5);
     expect(result.winner).toBe("player");
   });
 
