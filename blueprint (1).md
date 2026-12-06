@@ -250,9 +250,11 @@ Phase 3 passed on 2026-12-06. The user reports Safari works without issues and C
 ### Phase 4: Attract, results, leaderboard, booth behavior (Dec 18-24)
 **Steps:** the attract screen with the idle timer, the 3-letter initials entry (with a blocklist), the local top 5, the inactivity reset, the mute and fullscreen buttons, and the operator reset (long press). All data in `localStorage`, wrapped in try and catch.
 **Quality gate 4**
-- [ ] Idle 30 seconds returns to attract; 45 seconds of inactivity mid-game resets cleanly
-- [ ] The leaderboard persists, survives corrupted storage, and the operator reset works
-- [ ] Works with storage blocked (the leaderboard just does not save)
+- [x] Idle 30 seconds returns to attract; 45 seconds of inactivity mid-game resets cleanly (local browser checks; user accepted evidence on 2026-12-06)
+- [x] The leaderboard persists, survives corrupted storage, and the operator reset works (unit/storage and local browser checks; user accepted evidence on 2026-12-06)
+- [x] Works with storage blocked (the leaderboard just does not save) (injected tests and local browser warning; accepted by the agent under the user's delegation on 2026-12-06)
+
+Phase 4 passed on 2026-12-06; the user accepted the first two gate items and delegated the third to the agent, which accepted the storage evidence. See `DOCUMENTATION-Phase 4-.md`. The implementation is local and uncommitted; no push or deployment was made.
 
 ### Phase 5: Polish (Dec 24-31)
 **Steps:** animation (calm, per `visual-guidelines.md`), synthesized sound with a mute, the coach's note copy, reduced-motion support, accessibility pass, and a how-to overlay (one screen, skippable). **Draft all required documents by Dec 31:** README, `docs/devpost-description.md`, `docs/methodology.md`, `docs/jetbrains-usage.md`.
@@ -318,7 +320,7 @@ Re-check the live game, the license file, and every link. Submit in the evening,
 | 1 Engine | [x] | 2026-12-06 | `4b612c3` |
 | 2 AI and simulation | [x] | 2026-12-06 | `5295726` |
 | 3 Playable v0 | [x] | 2026-12-06 | `44b3e26` |
-| 4 Attract and leaderboard | [ ] | | |
+| 4 Attract and leaderboard | [x] | 2026-12-06 | local, uncommitted |
 | 5 Polish and drafts | [ ] | | |
 | 6 Playtests and QA | [ ] | | |
 | 7 Final documents | [ ] | | |

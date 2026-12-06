@@ -138,6 +138,21 @@
 
 ---
 
+### Phase 4: Attract, leaderboard, and booth behavior (gate passed; local and uncommitted; 2026-12-06)
+- **Goal:** Add idle resets, a private local top-five leaderboard, initials validation, booth controls, and robust storage behavior.
+- **JetBrains tool(s) used:** Junie-assisted implementation; project test/lint/build scripts; Chrome DevTools CLI for local browser checks. WebStorm-specific debugger, inspections, refactors, or Git-window use during this phase was not confirmed.
+- **Task given to the agent:** Implement the Phase 4 booth features from `blueprint (1).md`, preserve existing game rules, keep storage local, and verify corrupt/blocked storage behavior.
+- **What worked:** The 61-test suite, lint, typecheck, and production build pass. A browser-automated full series saved `RSH` (277 points), retained it after reload, and cleared it through the confirmed operator reset; browser checks also verified both idle thresholds, mute preference persistence, fullscreen, and a visible warning when local storage access throws.
+- **What the AI got wrong:** An early activity handler treated passive pointer movement as a start action on the attract screen.
+- **How I caught it:** Reviewing the distinction between inactivity activity and intentional attract-screen input showed that mouse movement should refresh the idle timer but not start preparation.
+- **How it was fixed:** Passive pointer movement now only refreshes inactivity; a pointer press or keypress starts preparation. Storage reset also attempts to clear each app-owned key independently.
+- **Approximate time:** Not recorded; no time-saved figure is claimed.
+- **Evidence:** `docs/screens/phase-4-attract.png`; `npm test` (61 passing), `npm run lint`, `npm run typecheck`, `npm run build`, and local production-preview checks. Corrupt/blocked storage unit tests and the browser-level blocked-access simulation are documented in `DOCUMENTATION-Phase 4-.md`.
+- **Gate decision:** The user accepted the first two criteria and delegated blocked-storage acceptance to the agent; it was accepted based on the injected failures and visible browser warning. The blueprint tracker is marked passed; no commit, tag, push, or deployment was created.
+- **Lesson:** Treat passive activity and intentional input as distinct events, and test browser storage failures as part of the booth flow.
+
+---
+
 ## 6. Screenshot checklist (capture as you go)
 
 - [ ] Air and Junie working inside WebStorm (a task and its diff review)

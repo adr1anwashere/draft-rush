@@ -215,9 +215,15 @@ interface SeriesResultScreenProps {
   readonly series: SeriesState;
   readonly finalRound: CompletedRound;
   readonly onPlayAgain: () => void;
+  readonly onViewLeaderboard: () => void;
 }
 
-export function SeriesResultScreen({ series, finalRound, onPlayAgain }: SeriesResultScreenProps) {
+export function SeriesResultScreen({
+  series,
+  finalRound,
+  onPlayAgain,
+  onViewLeaderboard,
+}: SeriesResultScreenProps) {
   const playerWon = series.wins.player > series.wins.coach;
 
   return (
@@ -258,9 +264,14 @@ export function SeriesResultScreen({ series, finalRound, onPlayAgain }: SeriesRe
         <p>{COACH_NOTE_COPY[getCoachNoteKind(finalRound)]}</p>
       </aside>
 
-      <button className="button-primary continue-button" onClick={onPlayAgain} type="button">
-        {GAME_COPY.playAgain}
-      </button>
+      <div className="series-result-actions">
+        <button className="button-primary continue-button" onClick={onPlayAgain} type="button">
+          {GAME_COPY.playAgain}
+        </button>
+        <button className="button-secondary" onClick={onViewLeaderboard} type="button">
+          {GAME_COPY.viewLeaderboard}
+        </button>
+      </div>
     </section>
   );
 }

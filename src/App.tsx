@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { APP_TITLE, GAME_COPY } from "./content/strings";
+import { GAME_COPY } from "./content/strings";
 import { getHero, type HeroId } from "./engine/heroes";
 import { getCurrentDrafter } from "./engine/series";
 import { PICK_TIMER_SECONDS } from "./engine/scoring";
 import type { Side } from "./engine/types";
+import {
+  DEFAULT_MUTED,
+  insertLeaderboardEntry,
+  loadBoothData,
+  qualifiesForLeaderboard,
+  resetBoothStorage,
+  saveLeaderboard,
+  saveMutedPreference,
+  validateInitials,
+} from "./booth/leaderboard";
+import { getInactivityAction } from "./booth/inactivity";
 import {
   continuePlaytestRound,
   pickPlaytestHero,
@@ -17,18 +28,42 @@ import {
   SeriesResultScreen,
 } from "./ui/GameScreens";
 import { RoundPips } from "./ui/GameComponents";
+import {
+  AttractScreen,
+  InitialsEntryPanel,
+  LeaderboardScreen,
+  OperatorLogo,
+  OperatorResetDialog,
+} from "./ui/BoothScreens";
 
 const FIRST_SEED = 20261206;
+type BoothScreen = "attract" | "ready" | "playing" | "leaderboard";
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element &&
+    target.closest("button, a, input, select, textarea, [contenteditable='true']") !== null;
+}
 
 export function App() {
   const gameShellRef = useRef<HTMLElement | null>(null);
+  const lastActivityRef = useRef(Date.now());
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
-  const [isStarted, setIsStarted] = useState(false);
+  const [boothData] = useState(() => loadBoothData());
+  const [screen, setScreen] = useState<BoothScreen>("ready");
+  const [leaderboard, setLeaderboard] = useState(boothData.leaderboard);
+  const [storageAvailable, setStorageAvailable] = useState(boothData.storageAvailable);
+  const [muted, setMuted] = useState(boothData.muted);
+  const [initials, setInitials] = useState("");
+  const [initialsError, setInitialsError] = useState("");
+  const [boothMessage, setBoothMessage] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isOperatorResetOpen, setIsOperatorResetOpen] = useState(false);
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [error, setError] = useState("");
   const [timer, setTimer] = useState({ turnKey: "0-0", seconds: PICK_TIMER_SECONDS });
   const { series } = session;
+  const isStarted = screen === "playing";
   const activeSide: Side =
     series.phase === "drafting" ? getCurrentDrafter(series) : "player";
   const isPlayerTurn =
@@ -41,10 +76,93 @@ export function App() {
       ? series.rounds.length + 1
       : (series.rounds.at(-1)?.roundNumber ?? 1);
   const latestRound = series.rounds.at(-1);
+  const canEnterScore =
+    isStarted &&
+    series.phase === "series-result" &&
+    qualifiesForLeaderboard(series.score, leaderboard);
+  const isActiveGame = isStarted && series.phase !== "series-result";
 
   useEffect(() => {
     gameShellRef.current?.scrollTo({ top: 0, behavior: "auto" });
-  }, [series.phase]);
+  }, [screen, series.phase]);
+
+  useEffect(() => {
+    function notePointerDown(event: PointerEvent) {
+      lastActivityRef.current = Date.now();
+      if (screen === "attract" && !isInteractiveTarget(event.target)) {
+        setScreen("ready");
+      }
+    }
+
+    function notePointerMove() {
+      lastActivityRef.current = Date.now();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      lastActivityRef.current = Date.now();
+      if (event.key === "Escape" && isOperatorResetOpen) {
+        setIsOperatorResetOpen(false);
+        return;
+      }
+      if (screen === "attract" && !isInteractiveTarget(event.target)) {
+        setScreen("ready");
+      }
+    }
+
+    window.addEventListener("pointerdown", notePointerDown);
+    window.addEventListener("pointermove", notePointerMove);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", notePointerDown);
+      window.removeEventListener("pointermove", notePointerMove);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOperatorResetOpen, screen]);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      const action = getInactivityAction(Date.now() - lastActivityRef.current, isActiveGame);
+      if (action === "attract" && screen !== "attract") {
+        const freshSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
+        setSession(freshSession);
+        setScreen("attract");
+        setSelectedHeroId(null);
+        setInitials("");
+        setInitialsError("");
+        setAnnouncement("");
+        setError("");
+        setTimer({
+          turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
+          seconds: PICK_TIMER_SECONDS,
+        });
+        lastActivityRef.current = Date.now();
+      } else if (action === "reset-game") {
+        const freshSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
+        setSession(freshSession);
+        setScreen("attract");
+        setSelectedHeroId(null);
+        setInitials("");
+        setInitialsError("");
+        setAnnouncement("");
+        setError("");
+        setTimer({
+          turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
+          seconds: PICK_TIMER_SECONDS,
+        });
+        lastActivityRef.current = Date.now();
+      }
+    }, 250);
+
+    return () => window.clearInterval(intervalId);
+  }, [isActiveGame, screen, series.draftSeed]);
+
+  useEffect(() => {
+    function updateFullscreenState() {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    }
+    document.addEventListener("fullscreenchange", updateFullscreenState);
+    return () => document.removeEventListener("fullscreenchange", updateFullscreenState);
+  }, []);
 
   useEffect(() => {
     if (!isPlayerTurn) {
@@ -87,13 +205,14 @@ export function App() {
 
   function startGame() {
     setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
-    setIsStarted(true);
+    setScreen("playing");
+    setBoothMessage("");
   }
 
   function startFreshSeries() {
     const newSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
     setSession(newSession);
-    setIsStarted(false);
+    setScreen("ready");
     setTimer({
       turnKey: `${newSession.series.rounds.length}-${newSession.series.picks.length}`,
       seconds: PICK_TIMER_SECONDS,
@@ -101,6 +220,10 @@ export function App() {
     setSelectedHeroId(null);
     setAnnouncement("");
     setError("");
+    setInitials("");
+    setInitialsError("");
+    setBoothMessage("");
+    lastActivityRef.current = Date.now();
     gameShellRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }
 
@@ -134,26 +257,130 @@ export function App() {
     }
   }
 
+  function saveScore() {
+    const validation = validateInitials(initials);
+    if (validation) {
+      setInitialsError(
+        validation === "blocked"
+          ? GAME_COPY.initialsBlockedError
+          : GAME_COPY.initialsFormatError,
+      );
+      return;
+    }
+
+    const nextLeaderboard = insertLeaderboardEntry(leaderboard, {
+      initials: initials.trim().toUpperCase(),
+      score: series.score,
+      achievedAt: Date.now(),
+    });
+    const saved = saveLeaderboard(nextLeaderboard);
+    setLeaderboard(nextLeaderboard);
+    setStorageAvailable(saved);
+    setInitialsError("");
+    setBoothMessage(saved ? GAME_COPY.initialsSavedNotice : GAME_COPY.storageUnavailable);
+    setScreen("leaderboard");
+    lastActivityRef.current = Date.now();
+  }
+
+  function toggleMuted() {
+    const nextMuted = !muted;
+    const saved = saveMutedPreference(nextMuted);
+    setMuted(nextMuted);
+    setStorageAvailable(saved);
+    if (!saved) {
+      setBoothMessage(GAME_COPY.storageUnavailable);
+    }
+  }
+
+  async function toggleFullscreen() {
+    if (!document.fullscreenEnabled || typeof document.documentElement.requestFullscreen !== "function") {
+      setBoothMessage(GAME_COPY.fullscreenUnavailable);
+      return;
+    }
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+      setBoothMessage("");
+    } catch {
+      setBoothMessage(GAME_COPY.fullscreenFailed);
+    }
+  }
+
+  function confirmOperatorReset() {
+    const cleared = resetBoothStorage();
+    const freshSession = startPlaytestSession((series.draftSeed + 1) >>> 0);
+    setSession(freshSession);
+    setLeaderboard([]);
+    setMuted(DEFAULT_MUTED);
+    setStorageAvailable(cleared);
+    setScreen("attract");
+    setIsOperatorResetOpen(false);
+    setSelectedHeroId(null);
+    setInitials("");
+    setInitialsError("");
+    setBoothMessage(cleared ? "" : GAME_COPY.storageUnavailable);
+    setTimer({
+      turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
+      seconds: PICK_TIMER_SECONDS,
+    });
+    lastActivityRef.current = Date.now();
+  }
+
   return (
-    <main className={`game-shell${isStarted ? "" : " is-ready"}`} ref={gameShellRef}>
+    <main
+      className={`game-shell${isStarted ? "" : " is-ready"}`}
+      ref={gameShellRef}
+    >
       <div aria-hidden="true" className="arena-grid" />
       <header className="game-header">
         <div className="brand-block">
           <p className="eyebrow">{GAME_COPY.eyebrow}</p>
-          <h1>{APP_TITLE}</h1>
+          <h1><OperatorLogo onLongPress={() => setIsOperatorResetOpen(true)} /></h1>
           <p>{GAME_COPY.introduction}</p>
         </div>
         <div className="header-actions">
-          <p className="seed-label">
-            {GAME_COPY.seed} <code>{series.draftSeed}</code>
-          </p>
+          {screen !== "attract" && screen !== "leaderboard" && (
+            <p className="seed-label">
+              {GAME_COPY.seed} <code>{series.draftSeed}</code>
+            </p>
+          )}
           {isStarted && (
             <button className="button-secondary new-series-button" onClick={startFreshSeries} type="button">
               {GAME_COPY.newSeries}
             </button>
           )}
+          {screen === "ready" && (
+            <button className="button-secondary" onClick={() => setScreen("leaderboard")} type="button">
+              {GAME_COPY.viewLeaderboard}
+            </button>
+          )}
+          <button
+            aria-label={GAME_COPY.soundSetting(muted)}
+            aria-pressed={muted}
+            className="button-secondary booth-control"
+            onClick={toggleMuted}
+            type="button"
+          >
+            {muted ? GAME_COPY.soundMuted : GAME_COPY.soundUnmuted}
+          </button>
+          <button
+            className="button-secondary booth-control"
+            onClick={() => void toggleFullscreen()}
+            type="button"
+          >
+            {isFullscreen ? GAME_COPY.exitFullscreen : GAME_COPY.fullscreen}
+          </button>
         </div>
       </header>
+
+      {(boothMessage || !storageAvailable) && (
+        <p aria-live="polite" className="booth-status" role="status">
+          {boothMessage || GAME_COPY.storageUnavailable}
+        </p>
+      )}
 
       {isStarted && (
         <section aria-label={GAME_COPY.seriesScore} className="score-bar">
@@ -170,8 +397,19 @@ export function App() {
 
       {error && <p aria-live="assertive" className="error-message" role="alert">{error}</p>}
 
-      {!isStarted ? (
+      {screen === "attract" ? (
+        <AttractScreen
+          entries={leaderboard}
+          onBegin={() => {
+            setScreen("ready");
+            lastActivityRef.current = Date.now();
+          }}
+          onShowLeaderboard={() => setScreen("leaderboard")}
+        />
+      ) : screen === "ready" ? (
         <ReadyScreen onStartGame={startGame} />
+      ) : screen === "leaderboard" ? (
+        <LeaderboardScreen entries={leaderboard} onReturnToReady={startFreshSeries} />
       ) : series.phase === "drafting" ? (
         <DraftScreen
           activeSide={activeSide}
@@ -190,10 +428,42 @@ export function App() {
       )}
 
       {isStarted && series.phase === "series-result" && latestRound && (
-        <SeriesResultScreen onPlayAgain={startFreshSeries} series={series} finalRound={latestRound} />
+        <div className="postgame-stack">
+          <SeriesResultScreen
+            finalRound={latestRound}
+            onPlayAgain={startFreshSeries}
+            onViewLeaderboard={() => setScreen("leaderboard")}
+            series={series}
+          />
+          {canEnterScore && (
+            <InitialsEntryPanel
+              error={initialsError}
+              initials={initials}
+              onChange={(value) => {
+                setInitials(value);
+                setInitialsError("");
+              }}
+              onSkip={() => setScreen("leaderboard")}
+              onSubmit={saveScore}
+              storageAvailable={storageAvailable}
+            />
+          )}
+          {!canEnterScore && (
+            <p className="score-entry-note">{GAME_COPY.scoreNotQualified}</p>
+          )}
+        </div>
       )}
 
-      <footer className="privacy-note">{GAME_COPY.privacyNote}</footer>
+      <footer className="privacy-note">
+        <span>{GAME_COPY.privacyNote}</span>
+        <span>{GAME_COPY.operatorHoldHint}</span>
+      </footer>
+      {isOperatorResetOpen && (
+        <OperatorResetDialog
+          onCancel={() => setIsOperatorResetOpen(false)}
+          onConfirm={confirmOperatorReset}
+        />
+      )}
     </main>
   );
 }
