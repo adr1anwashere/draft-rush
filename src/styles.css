@@ -1086,13 +1086,13 @@ ol {
   html,
   body,
   #root {
-    height: auto;
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
     min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   #root {
@@ -1100,12 +1100,28 @@ ol {
   }
 
   .game-shell {
-    height: auto;
+    height: 100dvh;
     min-height: 100dvh;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto minmax(max-content, auto) auto;
     gap: 6px;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     padding-top: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .arena-grid {
+    display: none;
+  }
+
+  .result-screen {
+    min-height: max-content;
+    overflow: visible;
+  }
+
+  .duel-results {
+    flex-shrink: 0;
+    min-height: max-content;
   }
 
   .draft-screen {

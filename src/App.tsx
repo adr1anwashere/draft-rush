@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { APP_TITLE, GAME_COPY } from "./content/strings";
 import { getHero, type HeroId } from "./engine/heroes";
 import { getCurrentDrafter } from "./engine/series";
@@ -20,6 +20,7 @@ import { RoundPips } from "./ui/GameComponents";
 const FIRST_SEED = 20261206;
 
 export function App() {
+  const gameShellRef = useRef<HTMLElement | null>(null);
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -37,6 +38,10 @@ export function App() {
       ? series.rounds.length + 1
       : (series.rounds.at(-1)?.roundNumber ?? 1);
   const latestRound = series.rounds.at(-1);
+
+  useEffect(() => {
+    gameShellRef.current?.scrollTo({ top: 0, behavior: "auto" });
+  }, [series.phase]);
 
   useEffect(() => {
     if (!isPlayerTurn) {
@@ -87,6 +92,7 @@ export function App() {
     setSelectedHeroId(null);
     setAnnouncement("");
     setError("");
+    gameShellRef.current?.scrollTo({ top: 0, behavior: "auto" });
   }
 
   function chooseHero(heroId: HeroId) {
@@ -120,7 +126,7 @@ export function App() {
   }
 
   return (
-    <main className="game-shell">
+    <main className="game-shell" ref={gameShellRef}>
       <div aria-hidden="true" className="arena-grid" />
       <header className="game-header">
         <div className="brand-block">
