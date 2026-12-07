@@ -4,6 +4,7 @@ import {
   createSeries,
   getAvailableHeroesForSide,
   getCurrentDrafter,
+  getRoundFirstDrafter,
   getRoundStarter,
   InvalidActionError,
 } from "../src/engine/series";
@@ -99,6 +100,20 @@ describe("best-of-three draft state machine", () => {
         }
         state = pick(state, available.id);
         expect(state.picks.at(-1)?.slot).toBe(expectedSlots[pickIndex]);
+      }
+    }
+  });
+
+  it("reports the actual seeded opening drafter for every rotating-counter round", () => {
+    let state = createSeries(20261206);
+
+    for (let round = 1; round <= 3; round += 1) {
+      expect(getRoundFirstDrafter(state, round)).toBe(getCurrentDrafter(state));
+      while (state.phase === "drafting") {
+        state = applySeriesAction(state, { type: "timeout" });
+      }
+      if (round < 3) {
+        state = applySeriesAction(state, { type: "continue" });
       }
     }
   });

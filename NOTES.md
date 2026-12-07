@@ -79,3 +79,10 @@ The Devpost/rules/eligibility item is user-confirmed. All five Phase 0 quality g
 - Reduced-motion emulation showed no screen, duel, or timer animation. Tested contrast ratios for text/accent tokens on ground/panel backgrounds ranged from 5.26:1 to 17.42:1; dark button text on cyan measured 12.28:1. Audio unit tests cover muted, successful, and unavailable Web Audio cases.
 - `docs/screens/phase-5-how-to.png` is the local UI evidence. Lighthouse's non-gating SEO score was 80 due to invalid/missing `robots.txt` handling on the Vite development route; optional Agentic Browsing discovery files are not included.
 - Phase 5 implementation and records are in public commit `9a3f2a4` on branch `phase-5-polish`; live preview: <https://draft-rush-git-phase-5-polish-random-team-name1.vercel.app/>. The preview was checked in a browser and displayed the ready screen, how-to dialog, and draft; no console errors appeared. GitHub reports the Vercel deployment succeeded. The separate production domain was not promoted. Phase 4 commit `a6fa97b` and Phase 3 documentation commit `6a071ac` are ancestors of this published branch.
+
+## Phase 6 security and privacy review — 2026-12-07
+
+- Reviewed tracked application source and project documentation for credentials and personal information. No `.env*` files or obvious hard-coded secret assignments were found; `.idea/` and `.junie/` are ignored by the root `.gitignore` and are not tracked.
+- The `src/` tree contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, or hard-coded remote URL usage. The production offline check recorded seven initial same-origin local asset requests and no additional requests while offline; runtime game behavior is local.
+- The only browser persistence is the app's local leaderboard and settings in `localStorage`; there are no accounts, analytics, or tracking. External hosting is used only to serve the site, not as a runtime game service.
+- `npm audit` on 2026-12-07 reported zero vulnerabilities. The review did not inspect the ignored `.idea/` or `.junie/` contents for publication; neither directory is tracked or included in this closeout.

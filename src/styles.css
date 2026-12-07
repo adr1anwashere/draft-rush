@@ -299,6 +299,7 @@ ol {
 
 .draft-screen {
   display: grid;
+  min-width: 0;
   min-height: 0;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 8px;
@@ -306,6 +307,7 @@ ol {
 
 .draft-board {
   display: grid;
+  min-width: 0;
   min-height: 0;
   grid-template-columns: minmax(150px, 0.9fr) minmax(0, 2.6fr) minmax(150px, 0.9fr);
   gap: 10px;
@@ -424,6 +426,13 @@ ol {
   gap: 10px;
 }
 
+.roster-heading-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
 .roster-heading h2 {
   margin-top: 3px;
   font: 700 clamp(1.1rem, 2vw, 1.5rem)/1.1 "Chakra Petch", sans-serif;
@@ -480,6 +489,7 @@ ol {
 
 .hero-grid {
   display: grid;
+  min-width: 0;
   min-height: 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(0, 1fr));
@@ -511,6 +521,10 @@ ol {
   border: 2px solid var(--hero-color);
   background: var(--panel-raised);
   box-shadow: 0 0 22px color-mix(in srgb, var(--hero-color) 40%, transparent);
+}
+
+.hero-card.is-coach-counter:not(:disabled):not(.is-selected) {
+  border-color: color-mix(in srgb, var(--lime) 48%, var(--line));
 }
 
 .hero-card:disabled:not(.is-selected) {
@@ -553,6 +567,20 @@ ol {
   color: var(--text-muted);
 }
 
+.hero-coach-counter {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 1px 5px;
+  color: var(--lime);
+  background: color-mix(in srgb, var(--lime) 12%, var(--panel));
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .draft-actions {
   justify-content: space-between;
   gap: 10px;
@@ -580,7 +608,9 @@ ol {
 }
 
 .role-cycle {
+  min-width: 0;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
   color: var(--text-muted);
   font-size: 0.75rem;
@@ -596,7 +626,21 @@ ol {
   text-transform: uppercase;
 }
 
+.role-cycle-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.role-cycle-heading > span {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  white-space: nowrap;
+}
+
 .role-cycle ol {
+  min-width: 0;
+  flex-wrap: wrap;
   gap: 5px;
   padding: 0;
   list-style: none;
@@ -606,6 +650,68 @@ ol {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.pick-order-guide {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.pick-priority-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pick-priority-banner > span {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pick-priority-banner > strong {
+  color: var(--cyan);
+  font: 700 0.82rem/1.1 "Chakra Petch", sans-serif;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.pick-order-rounds {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.pick-order-rounds li {
+  display: flex;
+  min-width: 0;
+  min-height: 22px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  background: var(--panel-dim);
+  font-size: 0.63rem;
+  white-space: nowrap;
+}
+
+.pick-order-rounds li[aria-current="step"] {
+  border-color: var(--cyan);
+  color: var(--text);
+  background: color-mix(in srgb, var(--cyan) 12%, var(--panel-dim));
+}
+
+.pick-order-rounds strong {
+  color: inherit;
+  font-size: inherit;
 }
 
 .cycle-arrow {
@@ -1290,6 +1396,27 @@ ol {
 
   .hero-grid {
     padding-bottom: 84px;
+  }
+
+  .role-cycle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .role-cycle-heading > span {
+    font-size: 0.62rem;
+  }
+
+  .role-cycle ol {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    font-size: 0.7rem;
+  }
+
+  .role-cycle li {
+    gap: 2px;
   }
 }
 

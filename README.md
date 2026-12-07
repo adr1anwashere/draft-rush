@@ -46,6 +46,7 @@ The current Phase 4/5 branch preview is [Draft Rush on Vercel](https://draft-rus
 - [Phase 3 playable v0](DOCUMENTATION-Phase%203-.md)
 - [Phase 4 booth features](DOCUMENTATION-Phase%204-.md)
 - [Phase 5 polish](DOCUMENTATION-Phase%205-.md)
+- [Phase 6 playtests and QA](DOCUMENTATION-Phase%206-.md)
 - [Draft Devpost description](docs/devpost-description.md)
 - [Rules and balance methodology](docs/methodology.md)
 - [JetBrains tool usage](docs/jetbrains-usage.md)

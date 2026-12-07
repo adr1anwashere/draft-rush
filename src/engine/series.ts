@@ -103,6 +103,15 @@ export function getRoundStarter(roundNumber: number): Side {
   return roundNumber % 2 === 1 ? "player" : "coach";
 }
 
+export function getRoundFirstDrafter(state: SeriesState, roundNumber: number): Side {
+  const starter = getRoundStarter(roundNumber);
+  const opener = getDraftTurnOrder(state, roundNumber)[0];
+  if (!opener) {
+    throw new InvalidActionError("The round draft order has no opening pick.");
+  }
+  return opener === "starter" ? starter : opponentOf(starter);
+}
+
 export function getCurrentDrafter(state: SeriesState): Side {
   if (state.phase !== "drafting") {
     throw new InvalidActionError("There is no active drafter outside the draft phase.");
@@ -117,9 +126,11 @@ export function getCurrentDrafter(state: SeriesState): Side {
   return turn === "starter" ? starter : opponentOf(starter);
 }
 
-function getDraftTurnOrder(state: SeriesState): readonly DraftTurn[] {
+function getDraftTurnOrder(
+  state: SeriesState,
+  roundNumber = state.rounds.length + 1,
+): readonly DraftTurn[] {
   if (state.draftOrder === "rotating-counter") {
-    const roundNumber = state.rounds.length + 1;
     const rotationSeed = (state.draftSeed ^ Math.imul(roundNumber, 0x9e3779b1)) >>> 0;
     const counterSlot = 1 + Math.floor(nextRandom(rotationSeed).value * 2);
     const turns: DraftTurn[] = [];
@@ -134,7 +145,6 @@ function getDraftTurnOrder(state: SeriesState): readonly DraftTurn[] {
     return DRAFT_TURN_ORDERS[state.draftOrder];
   }
 
-  const roundNumber = state.rounds.length + 1;
   const turns: DraftTurn[] = [];
   for (let slot = 0; slot < PICKS_PER_SIDE; slot += 1) {
     const slotSeed =

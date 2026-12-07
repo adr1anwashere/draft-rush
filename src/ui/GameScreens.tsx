@@ -1,11 +1,12 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { getAvailableHeroesForSide, type CompletedRound, type SeriesState } from "../engine/series";
-import { HEROES, type HeroId } from "../engine/heroes";
+import { getHero, HEROES, type HeroId } from "../engine/heroes";
+import { roleBeats } from "../engine/roles";
 import type { Side } from "../engine/types";
 import { getCoachNoteKind } from "../engine/coachNote";
 import { COACH_NOTE_COPY, GAME_COPY } from "../content/strings";
 import { HeroCard } from "./HeroCard";
-import { DuelReveal, RoleCycle, TeamSlots, TimerRing } from "./GameComponents";
+import { DuelReveal, PickOrderGuide, RoleCycle, TeamSlots, TimerRing } from "./GameComponents";
 
 interface DraftScreenProps {
   readonly series: SeriesState;
@@ -63,6 +64,14 @@ export function DraftScreen({
   const [focusedHeroId, setFocusedHeroId] = useState<HeroId | null>(null);
   const availableHeroes = getAvailableHeroesForSide(series, "player");
   const availableHeroIds = new Set(availableHeroes.map((hero) => hero.id));
+  const roundNumber = series.rounds.length + 1;
+  const playerSlot = series.picks.filter((pick) => pick.side === "player").length;
+  const coachPickForPlayerSlot = series.picks.find(
+    (pick) => pick.side === "coach" && pick.slot === playerSlot,
+  );
+  const coachHeroForPlayerSlot = coachPickForPlayerSlot
+    ? getHero(coachPickForPlayerSlot.heroId)
+    : undefined;
   const rovingHeroId = focusedHeroId && availableHeroIds.has(focusedHeroId)
     ? focusedHeroId
     : availableHeroes[0]?.id;
@@ -126,10 +135,11 @@ export function DraftScreen({
         <TeamSlots activeSide={activeSide} picks={series.picks} side="player" />
         <section aria-label={GAME_COPY.heroRoster} className="roster-panel">
           <div className="roster-heading">
-            <div>
+            <div className="roster-heading-copy">
               <p className="eyebrow">{GAME_COPY.draftLabel}</p>
               <h2>{GAME_COPY.chooseHero}</h2>
               <p className="muted-copy">{GAME_COPY.noRepeatRule}</p>
+              <PickOrderGuide roundNumber={roundNumber} series={series} />
             </div>
             <TimerRing seconds={remainingSeconds} />
           </div>
@@ -155,6 +165,12 @@ export function DraftScreen({
               return (
                 <HeroCard
                   available={isPlayerTurn && availableHeroIds.has(hero.id)}
+                  countersCoach={Boolean(
+                    isPlayerTurn &&
+                    availableHeroIds.has(hero.id) &&
+                    coachHeroForPlayerSlot &&
+                    roleBeats(hero.role, coachHeroForPlayerSlot.role),
+                  )}
                   hero={hero}
                   key={hero.id}
                   onFocus={() => setFocusedHeroId(hero.id)}

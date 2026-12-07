@@ -8,6 +8,7 @@ interface HeroCardProps {
   readonly hero: Hero;
   readonly status: string;
   readonly available: boolean;
+  readonly countersCoach: boolean;
   readonly selected: boolean;
   readonly tabIndex: 0 | -1;
   readonly onFocus: () => void;
@@ -18,6 +19,7 @@ export function HeroCard({
   hero,
   status,
   available,
+  countersCoach,
   selected,
   tabIndex,
   onFocus,
@@ -28,7 +30,7 @@ export function HeroCard({
   return (
     <button
       aria-pressed={selected}
-      className={`hero-card${selected ? " is-selected" : ""}`}
+      className={`hero-card${selected ? " is-selected" : ""}${countersCoach ? " is-coach-counter" : ""}`}
       disabled={!available}
       onFocus={onFocus}
       onClick={onSelect}
@@ -42,6 +44,7 @@ export function HeroCard({
       <span className="hero-counter">
         {GAME_COPY.beats} {beatenRole}
       </span>
+      {countersCoach && <span className="hero-coach-counter">{GAME_COPY.countersCoach}</span>}
       <span className="hero-state">{status}</span>
     </button>
   );

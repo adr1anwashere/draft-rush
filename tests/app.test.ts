@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
+import { createSeries } from "../src/engine/series";
 import { startPlaytestSession } from "../src/playtest/session";
 import {
   AttractScreen,
@@ -9,6 +10,7 @@ import {
   InitialsEntryPanel,
   OperatorResetDialog,
 } from "../src/ui/BoothScreens";
+import { PickOrderGuide } from "../src/ui/GameComponents";
 import { DraftScreen } from "../src/ui/GameScreens";
 
 describe("game preparation screen", () => {
@@ -17,7 +19,7 @@ describe("game preparation screen", () => {
 
     expect(markup).toContain("Ready when you are");
     expect(markup).toContain("Start Game");
-    expect(markup).toContain("Role counter cycle");
+    expect(markup).toContain("Role counters");
     expect(markup).toContain("No-Repeat rule");
     expect(markup).toContain("Hold the Draft Rush logo for 3 seconds");
     expect(markup).toContain("Enter fullscreen");
@@ -101,5 +103,52 @@ describe("keyboard hero roster", () => {
 
     expect([...markup.matchAll(/<button[^>]*tabindex="0"/g)]).toHaveLength(1);
     expect([...markup.matchAll(/<button[^>]*tabindex="-1"/g)]).toHaveLength(11);
+    expect(markup).toContain("You Pick First");
+    expect(markup).toContain("Arrow = beats");
+    expect(markup).not.toContain("Counters Coach");
+  });
+});
+
+describe("draft guidance", () => {
+  it("shows the correct round starter and highlights available counters to the coach's paired pick", () => {
+    const series = {
+      ...createSeries(20261206),
+      picks: [{
+        side: "coach" as const,
+        heroId: "bastion" as const,
+        slot: 0,
+        autoPicked: false,
+        secondsRemaining: 12,
+      }],
+    };
+    const markup = renderToStaticMarkup(
+      createElement(DraftScreen, {
+        series,
+        isPlayerTurn: true,
+        activeSide: "player",
+        remainingSeconds: 12,
+        selectedHeroId: null,
+        announcement: "",
+        onSelectHero: () => undefined,
+        onLockIn: () => undefined,
+      }),
+    );
+
+    expect(markup).toContain("You Pick First");
+    expect(markup.match(/Counters Coach/g)).toHaveLength(2);
+    expect(markup).toContain("aria-label=\"Round-by-round pick order\"");
+    expect(markup).toContain("aria-current=\"step\"");
+  });
+
+  it("shows Coach Picks First for round two and keeps all three round openers visible", () => {
+    const markup = renderToStaticMarkup(
+      createElement(PickOrderGuide, { roundNumber: 2, series: createSeries(20261206) }),
+    );
+
+    expect(markup).toContain("Coach Picks First");
+    expect(markup).toContain("R1");
+    expect(markup).toContain("R2");
+    expect(markup).toContain("R3");
+    expect(markup).toContain("aria-current=\"step\"");
   });
 });

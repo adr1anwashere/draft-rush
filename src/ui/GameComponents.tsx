@@ -1,5 +1,10 @@
 import type { CSSProperties } from "react";
-import type { CompletedRound, DraftPick } from "../engine/series";
+import {
+  getRoundFirstDrafter,
+  type CompletedRound,
+  type DraftPick,
+  type SeriesState,
+} from "../engine/series";
 import type { DuelResult } from "../engine/duel";
 import { getHero, type Hero } from "../engine/heroes";
 import { ROLES, roleAdvantage } from "../engine/roles";
@@ -38,6 +43,41 @@ export function RoundPips({ rounds }: RoundPipsProps) {
         );
       })}
     </ol>
+  );
+}
+
+interface PickOrderGuideProps {
+  readonly series: SeriesState;
+  readonly roundNumber: number;
+}
+
+export function PickOrderGuide({ series, roundNumber }: PickOrderGuideProps) {
+  const firstPicker = getRoundFirstDrafter(series, roundNumber);
+
+  return (
+    <section aria-label={GAME_COPY.roundPickOrder} className="pick-order-guide">
+      <div className="pick-priority-banner">
+        <span>{GAME_COPY.roundLabel(roundNumber)} · {GAME_COPY.turnPriority}</span>
+        <strong>
+          {firstPicker === "player" ? GAME_COPY.youPickFirst : GAME_COPY.coachPicksFirst}
+        </strong>
+      </div>
+      <ol aria-label={GAME_COPY.roundPickOrder} className="pick-order-rounds">
+        {[1, 2, 3].map((round) => {
+          const roundFirstPicker = getRoundFirstDrafter(series, round);
+
+          return (
+            <li
+              aria-current={round === roundNumber ? "step" : undefined}
+              key={round}
+            >
+              <span>{GAME_COPY.roundShort(round)}</span>
+              <strong>{roundFirstPicker === "player" ? GAME_COPY.player : GAME_COPY.coach}</strong>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -130,7 +170,10 @@ export function TeamSlots({ side, picks, activeSide }: TeamSlotsProps) {
 export function RoleCycle() {
   return (
     <section aria-label={GAME_COPY.roleCycle} className="role-cycle">
-      <p>{GAME_COPY.roleCycle}</p>
+      <div className="role-cycle-heading">
+        <p>{GAME_COPY.roleCycle}</p>
+        <span>{GAME_COPY.roleCycleArrowMeaning}</span>
+      </div>
       <ol aria-label={GAME_COPY.roleCycleHelp}>
         {ROLES.map((role, index) => (
           <li key={role}>
