@@ -12,14 +12,14 @@ import {
   OperatorResetDialog,
 } from "../src/ui/BoothScreens";
 import { PickOrderGuide, TimerRing } from "../src/ui/GameComponents";
-import { DraftScreen } from "../src/ui/GameScreens";
+import { DraftScreen, RoleCycleDisclosure } from "../src/ui/GameScreens";
 import { RoleMatchupChart } from "../src/ui/RoleMatchupChart";
 
 describe("game preparation screen", () => {
   it("shows the role guidance and start action without starting the pick timer", () => {
     const markup = renderToStaticMarkup(createElement(App));
 
-    expect(markup).toContain("Ready when you are");
+    expect(markup).toContain("Pick 3. Counter the coach. Win 2 of 3.");
     expect(markup).toContain("Start Game");
     expect(markup).toContain("Role counter cycle");
     expect(markup).toContain(
@@ -164,6 +164,34 @@ describe("draft timer ring", () => {
     expect(finalRound).toContain('aria-label="12 seconds left to pick"');
     expect(earlyRound).toContain("stroke-dashoffset:0");
     expect(finalRound).toContain("stroke-dashoffset:0");
+  });
+
+  it("shows amber urgency at ten seconds and a pulsing-level class at five", () => {
+    const calm = renderToStaticMarkup(createElement(TimerRing, { duration: 15, seconds: 11 }));
+    const warning = renderToStaticMarkup(createElement(TimerRing, { duration: 15, seconds: 10 }));
+    const urgent = renderToStaticMarkup(createElement(TimerRing, { duration: 15, seconds: 5 }));
+
+    expect(calm).toContain('class="timer-ring"');
+    expect(warning).toContain('class="timer-ring is-warning"');
+    expect(urgent).toContain('class="timer-ring is-warning is-urgent"');
+  });
+});
+
+describe("draft role cycle disclosure", () => {
+  it("starts expanded in Round 1 and collapsed in later rounds", () => {
+    const firstRound = renderToStaticMarkup(
+      createElement(RoleCycleDisclosure, { roundNumber: 1 }),
+    );
+    const secondRound = renderToStaticMarkup(
+      createElement(RoleCycleDisclosure, { roundNumber: 2 }),
+    );
+
+    expect(firstRound).toContain('aria-expanded="true"');
+    expect(firstRound).toContain("Hide role counter cycle");
+    expect(firstRound).not.toContain('hidden=""');
+    expect(secondRound).toContain('aria-expanded="false"');
+    expect(secondRound).toContain("Show role counter cycle");
+    expect(secondRound).toContain('hidden=""');
   });
 });
 

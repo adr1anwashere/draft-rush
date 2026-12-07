@@ -90,11 +90,13 @@ export function TimerRing({ seconds, duration }: TimerRingProps) {
   const radius = 30;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - seconds / duration);
+  const warningClass = seconds <= 10 ? " is-warning" : "";
+  const urgentClass = seconds <= 5 ? " is-urgent" : "";
 
   return (
     <div
       aria-label={GAME_COPY.timerLabel(seconds)}
-      className={`timer-ring${seconds <= 3 ? " is-warning" : ""}`}
+      className={`timer-ring${warningClass}${urgentClass}`}
       role="timer"
     >
       <svg aria-hidden="true" viewBox="0 0 72 72">

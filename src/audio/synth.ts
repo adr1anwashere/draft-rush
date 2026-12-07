@@ -1,4 +1,4 @@
-export type GameSound = "pick" | "lock-in" | "timer-warning" | "win" | "loss";
+export type GameSound = "pick" | "lock-in" | "timer-warning" | "timer-tick" | "win" | "loss";
 
 interface SoundNote {
   readonly frequency: number;
@@ -12,6 +12,7 @@ const SOUND_NOTES: Record<GameSound, readonly SoundNote[]> = {
   pick: [{ frequency: 660, offset: 0, duration: 0.055, volume: 0.025, type: "triangle" }],
   "lock-in": [{ frequency: 520, offset: 0, duration: 0.12, volume: 0.035 }],
   "timer-warning": [{ frequency: 440, offset: 0, duration: 0.09, volume: 0.025 }],
+  "timer-tick": [{ frequency: 880, offset: 0, duration: 0.045, volume: 0.012, type: "triangle" }],
   win: [
     { frequency: 523, offset: 0, duration: 0.24, volume: 0.03 },
     { frequency: 659, offset: 0.07, duration: 0.24, volume: 0.03 },

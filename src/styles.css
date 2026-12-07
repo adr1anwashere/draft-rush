@@ -82,7 +82,8 @@ ol {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
   margin: 0 auto;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: max(12px, env(safe-area-inset-top, 0px))
     max(clamp(12px, 2.2vw, 32px), env(safe-area-inset-right, 0px))
     max(8px, env(safe-area-inset-bottom, 0px))
@@ -140,7 +141,7 @@ ol {
 
 .eyebrow {
   color: var(--cyan);
-  font: 700 0.75rem/1.2 "Chakra Petch", sans-serif;
+  font: 700 0.875rem/1.2 "Chakra Petch", sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -204,12 +205,15 @@ ol {
 }
 
 .ready-header h2 {
+  max-width: 22ch;
   font: 700 clamp(1.7rem, 4vw, 2.8rem)/1.05 "Chakra Petch", sans-serif;
+  text-wrap: balance;
 }
 
 .ready-header > p:last-child,
 .ready-rule {
   color: var(--text-soft);
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -225,9 +229,11 @@ ol {
 }
 
 .ready-start-button {
-  min-width: 190px;
-  min-height: 54px;
-  font-size: 1.1rem;
+  min-width: 240px;
+  min-height: 66px;
+  box-shadow: 0 0 18px rgb(34 227 255 / 28%);
+  animation: start-game-glow 2.8s ease-in-out infinite;
+  font-size: 1.2rem;
 }
 
 .score-bar {
@@ -401,20 +407,21 @@ ol {
 
 .slot-copy span,
 .slot-status {
-  color: var(--text-muted);
-  font-size: 0.75rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  line-height: 1.2;
 }
 
 .slot-status {
   align-self: flex-end;
-  white-space: nowrap;
+  text-align: right;
 }
 
 .roster-panel {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto max-content auto;
   gap: 8px;
   padding: 12px;
 }
@@ -438,8 +445,8 @@ ol {
 
 .muted-copy,
 .coach-tip {
-  color: var(--text-muted);
-  font-size: 0.8rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
 }
 
 .roster-heading .muted-copy {
@@ -485,29 +492,34 @@ ol {
   color: var(--amber);
 }
 
+.timer-ring.is-urgent {
+  color: var(--magenta);
+  animation: timer-urgent-pulse 700ms ease-in-out infinite;
+}
+
 .hero-grid {
   display: grid;
   min-width: 0;
   min-height: 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(82px, auto));
   gap: 7px;
 }
 
 .hero-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
   min-width: 0;
-  min-height: 64px;
-  flex-direction: column;
+  min-height: 82px;
+  align-content: center;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  overflow: hidden;
+  gap: 2px 6px;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 6px 4px;
+  padding: 5px 6px;
   background: var(--panel);
-  text-align: center;
+  text-align: left;
 }
 
 .hero-card:hover:not(:disabled) {
@@ -522,11 +534,17 @@ ol {
 }
 
 .hero-card:disabled:not(.is-selected) {
-  opacity: 0.55;
+  border-color: color-mix(in srgb, var(--line) 55%, var(--text-muted));
+  background: #111a34;
 }
 
 .hero-glyph {
   display: block;
+  width: 28px;
+  height: 28px;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
   flex: none;
   color: var(--hero-color, currentColor);
   fill: currentColor;
@@ -538,42 +556,73 @@ ol {
 
 .hero-name {
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   color: var(--text);
-  font: 700 0.95rem/1.1 "Chakra Petch", sans-serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 700 1rem/1.15 "Chakra Petch", sans-serif;
+  text-align: left;
+  text-wrap: balance;
+}
+
+.hero-card-copy {
+  display: grid;
+  min-width: 0;
+  grid-column: 2;
+  justify-items: start;
+  gap: 1px;
+}
+
+.hero-card-details {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0 5px;
 }
 
 .hero-role,
 .hero-counter,
 .hero-state {
   color: var(--text-soft);
-  font-size: 0.75rem;
-  line-height: 1.1;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .hero-counter {
-  color: var(--hero-color);
+  color: var(--text-soft);
+  font-weight: 600;
 }
 
 .hero-state {
-  color: var(--text-muted);
+  color: var(--text-soft);
 }
 
 .hero-coach-counter {
+  justify-self: start;
   max-width: 100%;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 1px 5px;
-  color: var(--text-muted);
+  padding: 2px 6px;
+  color: var(--text-soft);
   background: var(--panel);
-  font-size: 0.58rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 600;
   line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: left;
+}
+
+.hero-card:disabled .hero-glyph {
+  opacity: 0.52;
+}
+
+.hero-card:disabled .hero-role,
+.hero-card:disabled .hero-counter,
+.hero-card:disabled .hero-state,
+.hero-card:disabled .hero-coach-counter {
+  color: var(--text-soft);
 }
 
 .draft-actions {
@@ -588,7 +637,7 @@ ol {
 .coach-tip,
 .draft-announcement {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .draft-announcement {
@@ -622,13 +671,42 @@ ol {
 
 .role-matchup-heading h3 {
   color: var(--text-soft);
-  font: 600 0.75rem "Chakra Petch", sans-serif;
+  font: 600 0.875rem "Chakra Petch", sans-serif;
   text-transform: uppercase;
 }
 
 .role-matchup-heading p {
-  color: var(--text-muted);
-  font-size: 0.65rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.role-cycle-disclosure {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.role-cycle-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-color: var(--line);
+  color: var(--text-soft);
+  background: var(--panel);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.role-cycle-toggle-icon {
+  color: var(--cyan);
+  font: 700 1.25rem/1 "Chakra Petch", sans-serif;
+}
+
+.role-cycle-disclosure-content[hidden] {
+  display: none;
 }
 
 .role-cycle-diagram {
@@ -657,12 +735,12 @@ ol {
 
 .role-cycle-node text {
   fill: var(--text-soft);
-  font: 600 11px "Chakra Petch", sans-serif;
+  font: 600 19px "Chakra Petch", sans-serif;
 }
 
 .role-cycle-center-label {
   fill: var(--text-soft);
-  font: 600 9px "Chakra Petch", sans-serif;
+  font: 600 19px "Chakra Petch", sans-serif;
   text-transform: uppercase;
 }
 
@@ -681,14 +759,14 @@ ol {
 
 .pick-priority-banner > span {
   color: var(--text-muted);
-  font-size: 0.65rem;
+  font-size: 0.875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .pick-priority-banner > strong {
   color: var(--cyan);
-  font: 700 0.82rem/1.1 "Chakra Petch", sans-serif;
+  font: 700 0.875rem/1.2 "Chakra Petch", sans-serif;
   text-align: right;
   text-transform: uppercase;
 }
@@ -703,7 +781,7 @@ ol {
 .pick-order-rounds li {
   display: flex;
   min-width: 0;
-  min-height: 22px;
+  min-height: 36px;
   flex: 1;
   align-items: center;
   justify-content: center;
@@ -713,8 +791,9 @@ ol {
   padding: 2px 4px;
   color: var(--text-muted);
   background: var(--panel-dim);
-  font-size: 0.63rem;
-  white-space: nowrap;
+  font-size: 0.875rem;
+  text-align: center;
+  white-space: normal;
 }
 
 .pick-order-rounds li[aria-current="step"] {
@@ -726,6 +805,7 @@ ol {
 .pick-order-rounds strong {
   color: inherit;
   font-size: inherit;
+  line-height: 1.1;
 }
 
 .cycle-arrow {
@@ -1091,7 +1171,7 @@ ol {
   }
 
   .team-panel h2 {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
 
   .team-slot {
@@ -1111,11 +1191,11 @@ ol {
   }
 
   .slot-copy strong {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 
   .slot-copy span {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 
   .roster-panel {
@@ -1130,12 +1210,12 @@ ol {
   }
 
   .roster-heading .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 
   .roster-heading .muted-copy {
     max-width: 30ch;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     line-height: 1.2;
   }
 
@@ -1147,31 +1227,52 @@ ol {
 
   .hero-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(4, minmax(58px, auto));
+    grid-template-rows: repeat(4, minmax(116px, auto));
     gap: 6px;
   }
 
   .hero-card {
-    min-height: 58px;
+    display: flex;
+    min-height: 116px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 3px;
     border-radius: 8px;
     padding: 5px 3px;
   }
 
   .hero-card .hero-glyph {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .hero-card-copy {
+    justify-items: center;
+  }
+
+  .hero-card-details {
+    display: grid;
+    justify-items: center;
+  }
+
+  .hero-name,
+  .hero-role,
+  .hero-counter,
+  .hero-state,
+  .hero-coach-counter {
+    text-align: center;
   }
 
   .hero-name {
-    font-size: 0.78rem;
+    font-size: 1rem;
   }
 
   .hero-role,
   .hero-counter,
   .hero-state {
-    font-size: 0.75rem;
-    line-height: 1;
+    font-size: 0.875rem;
+    line-height: 1.2;
   }
 
   .draft-actions {
@@ -1180,7 +1281,7 @@ ol {
 
   .coach-tip,
   .draft-announcement {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     line-height: 1.15;
   }
 
@@ -1189,7 +1290,7 @@ ol {
     min-width: 106px;
     min-height: 44px;
     padding: 5px 8px;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
   }
 
   .draft-actions {
@@ -1391,7 +1492,7 @@ ol {
   }
 
   .hero-grid {
-    grid-template-rows: repeat(4, minmax(104px, auto));
+    grid-template-rows: repeat(4, minmax(116px, auto));
     padding-bottom: 84px;
   }
 }
@@ -1411,6 +1512,32 @@ ol {
     padding-bottom: 84px;
   }
 
+}
+
+@keyframes start-game-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 16px rgb(34 227 255 / 28%);
+    transform: translateY(0);
+  }
+
+  50% {
+    box-shadow: 0 0 24px rgb(34 227 255 / 42%);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes timer-urgent-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgb(255 60 172 / 38%));
+    transform: scale(1);
+  }
+
+  50% {
+    filter: drop-shadow(0 0 8px rgb(255 60 172 / 72%));
+    transform: scale(1.045);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1449,13 +1576,13 @@ ol {
 .booth-control {
   min-height: 44px;
   padding: 6px 10px;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .booth-status {
   grid-column: 1 / -1;
   color: var(--amber);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   text-align: center;
 }
 

@@ -54,7 +54,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 export function App() {
   const gameShellRef = useRef<HTMLElement | null>(null);
   const lastActivityRef = useRef(Date.now());
-  const timerWarningRef = useRef<string | null>(null);
+  const timerTickRef = useRef<string | null>(null);
   const seriesSoundRef = useRef<string | null>(null);
   const [playGameSound] = useState(() => createGameSoundPlayer());
   const [session, setSession] = useState(() => startPlaytestSession(FIRST_SEED));
@@ -236,15 +236,15 @@ export function App() {
   }, [isPlayerTurn, series.picks.length, session, timer, turnKey]);
 
   useEffect(() => {
-    if (!isPlayerTurn || remainingSeconds !== 3) {
+    if (!isPlayerTurn || remainingSeconds < 1 || remainingSeconds > 5) {
       return;
     }
-    const warningKey = `${series.draftSeed}:${turnKey}`;
-    if (timerWarningRef.current === warningKey) {
+    const tickKey = `${series.draftSeed}:${turnKey}:${remainingSeconds}`;
+    if (timerTickRef.current === tickKey) {
       return;
     }
-    timerWarningRef.current = warningKey;
-    playGameSound("timer-warning", muted);
+    timerTickRef.current = tickKey;
+    playGameSound("timer-tick", muted);
   }, [isPlayerTurn, muted, playGameSound, remainingSeconds, series.draftSeed, turnKey]);
 
   useEffect(() => {

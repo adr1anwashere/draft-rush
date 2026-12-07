@@ -52,6 +52,17 @@ describe("synthesized game sounds", () => {
     expect(gainNode.gain.exponentialRampToValueAtTime).toHaveBeenCalled();
   });
 
+  it("schedules one soft tick when the timer is urgent and audio is enabled", () => {
+    const { context, oscillator } = createAudioContextMock();
+    const playSound = createGameSoundPlayer(() => context);
+
+    playSound("timer-tick", false);
+
+    expect(context.createOscillator).toHaveBeenCalledOnce();
+    expect(oscillator.type).toBe("triangle");
+    expect(oscillator.start).toHaveBeenCalledOnce();
+  });
+
   it("fails quietly when WebAudio is unavailable or rejects creation", () => {
     const unavailable = createGameSoundPlayer(() => null);
     const rejected = createGameSoundPlayer(() => {

@@ -68,6 +68,29 @@ export function ReadyScreen({ onStartGame, onShowHowTo }: ReadyScreenProps) {
   );
 }
 
+export function RoleCycleDisclosure({ roundNumber }: { readonly roundNumber: number }) {
+  const [expanded, setExpanded] = useState(roundNumber === 1);
+  const diagramId = "draft-role-counter-cycle";
+
+  return (
+    <div className="role-cycle-disclosure">
+      <button
+        aria-controls={diagramId}
+        aria-expanded={expanded}
+        className="role-cycle-toggle"
+        onClick={() => setExpanded((current) => !current)}
+        type="button"
+      >
+        <span>{expanded ? GAME_COPY.hideRoleCycle : GAME_COPY.showRoleCycle}</span>
+        <span aria-hidden="true" className="role-cycle-toggle-icon">{expanded ? "−" : "+"}</span>
+      </button>
+      <div className="role-cycle-disclosure-content" hidden={!expanded} id={diagramId}>
+        <RoleMatchupChart />
+      </div>
+    </div>
+  );
+}
+
 export function DraftScreen({
   series,
   isPlayerTurn,
@@ -162,7 +185,7 @@ export function DraftScreen({
             <TimerRing duration={getPickTimerSeconds(roundNumber)} seconds={remainingSeconds} />
           </div>
 
-          <RoleMatchupChart />
+          <RoleCycleDisclosure roundNumber={roundNumber} />
 
           <div
             aria-label={GAME_COPY.heroRoster}

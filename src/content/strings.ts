@@ -11,7 +11,7 @@ export const GAME_COPY = {
   coach: "Normal coach",
   seriesScore: "Series score",
   score: "Score",
-  readyTitle: "Ready when you are",
+  readyTitle: "Pick 3. Counter the coach. Win 2 of 3.",
   preparationCopy: "Review the rules and role counters first. The pick timer and Normal coach start only when you press Start Game.",
   startGame: "Start Game",
   howToPlay: "How to play",
@@ -54,6 +54,8 @@ export const GAME_COPY = {
   timeoutAnnouncement: (hero: string) =>
     `Time expired. ${hero} was auto-picked from your available heroes.`,
   lockIn: "Lock in pick",
+  showRoleCycle: "Show role counter cycle",
+  hideRoleCycle: "Hide role counter cycle",
   roleCycleArrowMeaning: "Arrow = beats",
   roleCycleDiagramTitle: "Role counter cycle",
   roleCycleDiagramHint: "Follow the arrows clockwise; Scout loops back to Guard.",

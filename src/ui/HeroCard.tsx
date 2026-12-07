@@ -39,14 +39,18 @@ export function HeroCard({
       tabIndex={tabIndex}
       type="button"
     >
-      <HeroGlyph color={hero.color} shape={hero.shape} size={48} />
-      <span className="hero-name">{hero.name}</span>
-      <span className="hero-role">{hero.role}</span>
-      <span className="hero-counter">
-        {GAME_COPY.beats} {beatenRole}
-      </span>
-      {countersCoach && <span className="hero-coach-counter">{GAME_COPY.countersCoach}</span>}
-      <span className="hero-state">{status}</span>
+      <HeroGlyph color={hero.color} shape={hero.shape} size={32} />
+      <div className="hero-card-copy">
+        <span className="hero-name">{hero.name}</span>
+        <div className="hero-card-details">
+          <span className="hero-role">{hero.role}</span>
+          <span className="hero-counter">
+            {GAME_COPY.beats} {beatenRole}
+          </span>
+        </div>
+        {countersCoach && <span className="hero-coach-counter">{GAME_COPY.countersCoach}</span>}
+        <span className="hero-state">{status}</span>
+      </div>
     </button>
   );
 }
