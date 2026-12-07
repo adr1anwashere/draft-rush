@@ -273,12 +273,12 @@ Phase 5 passed on 2026-12-06. Commit `9a3f2a4` is published on `phase-5-polish`;
 3. Test in Chrome, Safari, and Firefox, on a laptop and a phone, and offline after the first load.
 4. Security and privacy review (`agent.md` section 7): no secrets, no network calls at runtime.
 **Quality gate 6**
-- [ ] 4 of 5 testers finish a round unaided; fixes logged (participant count and unaided completion evidence not yet recorded)
+- [ ] 4 of 5 testers finish a round unaided; fixes logged (five respondents A–E supplied feedback; per-tester unaided completion evidence remains unrecorded)
 - [x] 50 consecutive playthroughs complete without crashes or stuck states (automated sessions, seeds `20261207`–`20261256`; `DOCUMENTATION-Phase 6-.md`)
 - [x] Offline works after the first load with no post-load runtime requests (Chrome production-preview check; `DOCUMENTATION-Phase 6-.md`)
 - [x] The secrets and privacy review is recorded in `NOTES.md` (2026-12-07)
 
-Phase 6 is still open pending the five-person first-time playtest evidence. The broader Chrome/Safari/Firefox laptop-and-phone matrix is also incomplete. See `DOCUMENTATION-Phase 6-.md` and `docs/playtests.md` for verified results and limitations.
+Phase 6 is still open pending per-tester evidence that at least four of the five respondents completed a round unaided. The broader Chrome/Safari/Firefox laptop-and-phone matrix is also incomplete. See `DOCUMENTATION-Phase 6-.md` and `docs/playtests.md` for verified results and limitations.
 
 ### Feature freeze: Jan 6
 Only bug fixes after this date.

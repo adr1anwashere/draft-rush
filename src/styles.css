@@ -416,7 +416,7 @@ ol {
   display: grid;
   min-width: 0;
   min-height: 0;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 8px;
   padding: 12px;
 }
@@ -523,10 +523,6 @@ ol {
   box-shadow: 0 0 22px color-mix(in srgb, var(--hero-color) 40%, transparent);
 }
 
-.hero-card.is-coach-counter:not(:disabled):not(.is-selected) {
-  border-color: color-mix(in srgb, var(--lime) 48%, var(--line));
-}
-
 .hero-card:disabled:not(.is-selected) {
   opacity: 0.55;
 }
@@ -540,6 +536,13 @@ ol {
   stroke: currentColor;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.hero-role-frame {
+  fill: none;
+  opacity: 0.38;
+  stroke: currentColor;
+  stroke-width: 1.2;
 }
 
 .hero-name {
@@ -570,12 +573,13 @@ ol {
 .hero-coach-counter {
   max-width: 100%;
   overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 1px 5px;
-  color: var(--lime);
-  background: color-mix(in srgb, var(--lime) 12%, var(--panel));
+  color: var(--text-muted);
+  background: var(--panel);
   font-size: 0.58rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -650,6 +654,110 @@ ol {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.role-matchup-chart {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px;
+  background: var(--panel-dim);
+}
+
+.role-matchup-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+}
+
+.role-matchup-heading h3 {
+  color: var(--text-soft);
+  font: 600 0.75rem "Chakra Petch", sans-serif;
+  text-transform: uppercase;
+}
+
+.role-matchup-heading p,
+.role-matchup-chart caption {
+  color: var(--text-muted);
+  font-size: 0.65rem;
+}
+
+.role-matchup-chart table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.role-matchup-chart caption {
+  padding-bottom: 2px;
+  text-align: left;
+}
+
+.role-matchup-chart th,
+.role-matchup-chart td {
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px;
+  text-align: center;
+}
+
+.role-matchup-chart th {
+  color: var(--text-soft);
+  font-size: 0.62rem;
+}
+
+.role-matchup-chart th[scope="row"] {
+  width: 5rem;
+  text-align: left;
+}
+
+.role-matchup-chart td {
+  font: 700 0.8rem "Chakra Petch", sans-serif;
+}
+
+.role-matchup-chart td.matchup-advantage {
+  border-color: color-mix(in srgb, var(--lime) 38%, var(--line));
+  color: var(--lime);
+  background: color-mix(in srgb, var(--lime) 10%, var(--panel));
+}
+
+.role-matchup-chart td.matchup-disadvantage {
+  border-color: color-mix(in srgb, var(--magenta) 38%, var(--line));
+  color: var(--magenta);
+  background: color-mix(in srgb, var(--magenta) 10%, var(--panel));
+}
+
+.role-matchup-chart td.matchup-even {
+  color: var(--text-muted);
+  background: var(--panel);
+}
+
+.role-matchup-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 0.62rem;
+  list-style: none;
+}
+
+.role-matchup-legend .matchup-advantage {
+  color: var(--lime);
+}
+
+.role-matchup-legend .matchup-disadvantage {
+  color: var(--magenta);
+}
+
+.role-matchup-legend .matchup-even {
+  color: var(--text-muted);
 }
 
 .pick-order-guide {
@@ -968,13 +1076,30 @@ ol {
 }
 
 @media (max-width: 560px) {
+  .arena-grid {
+    display: none;
+  }
+
   .game-shell {
-    gap: 5px;
-    padding: 6px 7px 4px;
+    grid-template-rows: auto auto minmax(max-content, auto) auto;
+    gap: 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(10px, env(safe-area-inset-top, 0px))
+      max(10px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(10px, env(safe-area-inset-left, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .game-shell.is-ready {
+    grid-template-rows: auto minmax(max-content, auto) auto;
   }
 
   .game-header {
-    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
   }
 
   .brand-block .eyebrow {
@@ -990,9 +1115,17 @@ ol {
   }
 
   .header-actions {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+    max-width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .header-actions .seed-label {
+    width: 100%;
+    text-align: left;
   }
 
   .seed-label {
@@ -1040,13 +1173,15 @@ ol {
   }
 
   .draft-board {
-    gap: 5px;
+    min-height: max-content;
+    grid-template-rows: auto auto auto;
+    gap: 8px;
   }
 
   .team-panel {
     grid-template-columns: 4.8rem minmax(0, 1fr);
-    gap: 4px;
-    padding: 4px;
+    gap: 6px;
+    padding: 6px;
   }
 
   .team-panel h2 {
@@ -1054,9 +1189,9 @@ ol {
   }
 
   .team-slot {
-    min-height: 42px;
-    gap: 3px;
-    padding: 3px;
+    min-height: 48px;
+    gap: 5px;
+    padding: 5px;
   }
 
   .team-slot .hero-glyph {
@@ -1078,8 +1213,10 @@ ol {
   }
 
   .roster-panel {
-    gap: 5px;
-    padding: 6px;
+    min-height: max-content;
+    grid-template-rows: auto auto auto auto auto;
+    gap: 8px;
+    padding: 8px;
   }
 
   .roster-heading h2 {
@@ -1104,15 +1241,15 @@ ol {
 
   .hero-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    grid-template-rows: repeat(4, minmax(58px, auto));
+    gap: 6px;
   }
 
   .hero-card {
-    min-height: 48px;
-    gap: 1px;
+    min-height: 58px;
+    gap: 3px;
     border-radius: 8px;
-    padding: 2px;
+    padding: 5px 3px;
   }
 
   .hero-card .hero-glyph {
@@ -1132,7 +1269,7 @@ ol {
   }
 
   .draft-actions {
-    gap: 5px;
+    gap: 8px;
   }
 
   .coach-tip,
@@ -1150,7 +1287,7 @@ ol {
   }
 
   .role-cycle {
-    gap: 6px;
+    gap: 8px;
     font-size: 0.75rem;
   }
 
@@ -1163,8 +1300,57 @@ ol {
   }
 
   .role-cycle li {
-    gap: 2px;
+    gap: 4px;
     font-size: 0.75rem;
+  }
+
+  .roster-panel > .role-cycle {
+    position: sticky;
+    z-index: 3;
+    align-self: start;
+    top: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 8px;
+    background: var(--panel);
+    box-shadow: 0 6px 14px rgb(10 15 36 / 45%);
+  }
+
+  .roster-panel > .role-cycle ol {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .draft-actions {
+    position: sticky;
+    z-index: 4;
+    bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--line);
+    padding: 8px;
+    background: var(--panel);
+    box-shadow: 0 -10px 20px rgb(10 15 36 / 55%);
+  }
+
+  .hero-grid {
+    padding-bottom: 84px;
+  }
+
+  .role-matchup-chart {
+    gap: 3px;
+    padding: 6px;
+  }
+
+  .role-matchup-chart th,
+  .role-matchup-chart td {
+    height: 28px;
+  }
+
+  .role-matchup-chart th[scope="row"] {
+    width: 4.5rem;
   }
 
   .result-screen {
@@ -1309,7 +1495,7 @@ ol {
 
   .roster-panel {
     min-height: max-content;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
   }
 
   .hero-grid {
@@ -1329,6 +1515,18 @@ ol {
 
   .role-cycle {
     font-size: 0.75rem;
+  }
+
+  .roster-panel > .role-cycle {
+    position: sticky;
+    z-index: 3;
+    align-self: start;
+    top: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px 8px;
+    background: var(--panel);
+    box-shadow: 0 6px 14px rgb(10 15 36 / 45%);
   }
 }
 
@@ -1736,8 +1934,10 @@ ol {
 
 .how-to-dialog {
   position: relative;
+  width: min(calc(100vw - 24px), 38rem);
   max-width: calc(100vw - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   overflow: auto;
   color: var(--text);
 }
@@ -1764,21 +1964,139 @@ ol {
   font-size: 1.4rem;
 }
 
-.how-to-list {
+.how-to-progress {
+  color: var(--text-muted);
+  font: 600 0.8rem "Chakra Petch", sans-serif;
+}
+
+.how-to-step {
   display: grid;
-  gap: 12px;
-  padding-left: 1.4rem;
+  min-width: 0;
+  gap: 10px;
   color: var(--text-soft);
   line-height: 1.5;
 }
 
-.how-to-list li::marker {
-  color: var(--cyan);
-  font-weight: 700;
+.how-to-step h3 {
+  color: var(--text);
+  font: 700 1.2rem "Chakra Petch", sans-serif;
+}
+
+.tutorial-visual {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  min-height: 96px;
+  overflow: visible;
+}
+
+.tutorial-visual rect {
+  fill: var(--panel-raised);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.tutorial-visual path {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.tutorial-visual circle {
+  fill: var(--cyan);
+}
+
+.tutorial-visual .tutorial-round-pending {
+  fill: var(--panel);
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.tutorial-visual .tutorial-round-win,
+.tutorial-visual .tutorial-timer {
+  fill: color-mix(in srgb, var(--lime) 18%, var(--panel));
+  stroke: var(--lime);
+  stroke-width: 2;
+}
+
+.tutorial-visual text {
+  fill: var(--text-soft);
+  font: 500 11px Inter, sans-serif;
+}
+
+.tutorial-visual .tutorial-visual-title,
+.tutorial-visual .tutorial-visual-caption {
+  fill: var(--cyan);
+  font: 700 12px "Chakra Petch", sans-serif;
+}
+
+.how-to-step-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.how-to-step-indicators li {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font: 600 0.75rem "Chakra Petch", sans-serif;
+}
+
+.how-to-step-indicators li[aria-current="step"] {
+  border-color: var(--cyan);
+  color: var(--ground);
+  background: var(--cyan);
 }
 
 .how-to-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.how-to-step-actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .how-to-dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    padding: 18px;
+  }
+
+  .how-to-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .how-to-step-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .how-to-step-actions button,
+  .how-to-actions > button {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 8px;
+    font-size: 0.85rem;
+  }
+
+  .how-to-step .role-matchup-chart {
+    padding: 5px;
+  }
 }
 
 @keyframes screen-enter {

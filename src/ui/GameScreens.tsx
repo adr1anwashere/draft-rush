@@ -1,12 +1,15 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { getAvailableHeroesForSide, type CompletedRound, type SeriesState } from "../engine/series";
 import { getHero, HEROES, type HeroId } from "../engine/heroes";
-import { roleBeats } from "../engine/roles";
+import { ROLES, roleBeats } from "../engine/roles";
 import type { Side } from "../engine/types";
 import { getCoachNoteKind } from "../engine/coachNote";
 import { COACH_NOTE_COPY, GAME_COPY } from "../content/strings";
 import { HeroCard } from "./HeroCard";
 import { DuelReveal, PickOrderGuide, RoleCycle, TeamSlots, TimerRing } from "./GameComponents";
+import { RoleMatchupChart } from "./RoleMatchupChart";
+
+const ROSTER_HEROES = ROLES.flatMap((role) => HEROES.filter((hero) => hero.role === role));
 
 interface DraftScreenProps {
   readonly series: SeriesState;
@@ -145,6 +148,7 @@ export function DraftScreen({
           </div>
 
           <RoleCycle />
+          <RoleMatchupChart />
 
           <div
             aria-label={GAME_COPY.heroRoster}
@@ -153,7 +157,7 @@ export function DraftScreen({
             ref={heroGrid}
             role="group"
           >
-            {HEROES.map((hero) => {
+            {ROSTER_HEROES.map((hero) => {
               const priorRound = previouslyUsedHeroes.get(hero.id);
               const takenBy = pickedThisRound.get(hero.id);
               const status = priorRound !== undefined

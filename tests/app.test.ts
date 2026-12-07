@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
+import { GAME_COPY } from "../src/content/strings";
 import { createSeries } from "../src/engine/series";
 import { startPlaytestSession } from "../src/playtest/session";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../src/ui/BoothScreens";
 import { PickOrderGuide } from "../src/ui/GameComponents";
 import { DraftScreen } from "../src/ui/GameScreens";
+import { RoleMatchupChart } from "../src/ui/RoleMatchupChart";
 
 describe("game preparation screen", () => {
   it("shows the role guidance and start action without starting the pick timer", () => {
@@ -22,7 +24,7 @@ describe("game preparation screen", () => {
     expect(markup).toContain("Role counters");
     expect(markup).toContain("No-Repeat rule");
     expect(markup).toContain("Hold the Draft Rush logo for 3 seconds");
-    expect(markup).toContain("Enter fullscreen");
+    expect(markup).toContain("Fullscreen unavailable");
     expect(markup).toContain("Sound muted");
     expect(markup).not.toContain('role="timer"');
     expect(markup).not.toContain("Choose your hero");
@@ -38,10 +40,15 @@ describe("game preparation screen", () => {
 
     expect(markup).toContain('role="dialog"');
     expect(markup).toContain('aria-modal="true"');
-    expect(markup).toContain("Draft in three steps");
-    expect(markup).toContain("No-Repeat rule");
+    expect(markup).toContain("Quick-start tutorial");
+    expect(markup).toContain("Win two rounds");
+    expect(markup).toContain("Step 1 of 4");
+    expect(markup).toContain('aria-label="Tutorial steps"');
+    expect(markup).toContain("tutorial-visual");
+    expect(markup).toContain("disabled=\"\"");
+    expect(markup).toContain("Next");
     expect(markup).toContain("Skip guide");
-    expect(markup).toContain("Start Game");
+    expect(markup).not.toContain("Start Game");
   });
 
   it("shows an attract prompt and an explicit leaderboard entry point", () => {
@@ -106,6 +113,17 @@ describe("keyboard hero roster", () => {
     expect(markup).toContain("You Pick First");
     expect(markup).toContain("Arrow = beats");
     expect(markup).not.toContain("Counters Coach");
+    expect(markup).toContain("Role matchup chart");
+    expect(markup).toContain("Bastion");
+    expect(markup.indexOf("Bastion")).toBeLessThan(markup.indexOf("Prism"));
+    expect(markup.indexOf("Prism")).toBeLessThan(markup.indexOf("Shard"));
+    expect(markup.indexOf("Shard")).toBeLessThan(markup.indexOf("Orbit"));
+    expect(markup.indexOf("Orbit")).toBeLessThan(markup.indexOf("Vector"));
+    expect(markup.match(/<button[^>]*data-role="guard"/g)).toHaveLength(2);
+    expect(markup.match(/<button[^>]*data-role="striker"/g)).toHaveLength(3);
+    expect(markup.match(/<button[^>]*data-role="assassin"/g)).toHaveLength(2);
+    expect(markup.match(/<button[^>]*data-role="control"/g)).toHaveLength(3);
+    expect(markup.match(/<button[^>]*data-role="scout"/g)).toHaveLength(2);
   });
 });
 
@@ -136,6 +154,8 @@ describe("draft guidance", () => {
 
     expect(markup).toContain("You Pick First");
     expect(markup.match(/Counters Coach/g)).toHaveLength(2);
+    expect(markup).toContain("aria-label=\"Guard has an advantage over Striker\"");
+    expect(markup).not.toContain("is-coach-counter");
     expect(markup).toContain("aria-label=\"Round-by-round pick order\"");
     expect(markup).toContain("aria-current=\"step\"");
   });
@@ -150,5 +170,25 @@ describe("draft guidance", () => {
     expect(markup).toContain("R2");
     expect(markup).toContain("R3");
     expect(markup).toContain("aria-current=\"step\"");
+  });
+});
+
+describe("role matchup chart", () => {
+  it("renders all 25 role matchups with accessible outcomes", () => {
+    const markup = renderToStaticMarkup(createElement(RoleMatchupChart));
+
+    expect(markup.match(/<td /g)).toHaveLength(25);
+    expect(markup).toContain("Guard has an advantage over Striker");
+    expect(markup).toContain("Striker is countered by Guard");
+    expect(markup).toContain("Assassin and Scout are even");
+    expect(markup).toContain("Role matchup outcomes");
+  });
+});
+
+describe("result wording", () => {
+  it("uses past-tense winner copy", () => {
+    expect(GAME_COPY.roundWinner(GAME_COPY.player)).toBe("You won the round");
+    expect(GAME_COPY.playerWinsSeries).toBe("You won the series");
+    expect(GAME_COPY.coachWinsSeries).toBe("Normal won the series");
   });
 });

@@ -1,9 +1,37 @@
 import type { HeroShape } from "../engine/heroes";
+import type { Role } from "../engine/roles";
 
 interface HeroGlyphProps {
   readonly shape: HeroShape;
+  readonly role?: Role;
   readonly color: string;
   readonly size?: number;
+}
+
+function RoleFrame({ role }: { readonly role: Role }) {
+  switch (role) {
+    case "Guard":
+      return <path d="M13 5h38l8 8v38l-8 8H13l-8-8V13z" />;
+    case "Striker":
+      return <path d="M5 23h27V9l27 23-27 23V41H5z" />;
+    case "Assassin":
+      return <path d="m9 8 47 48M55 8 8 56" />;
+    case "Control":
+      return (
+        <>
+          <circle cx="32" cy="32" r="27" />
+          <circle cx="32" cy="32" r="18" />
+          <path d="M5 32h54M32 5v54" />
+        </>
+      );
+    case "Scout":
+      return (
+        <>
+          <path d="M6 54 32 10l26 44" />
+          <path d="M15 42h34" />
+        </>
+      );
+  }
 }
 
 function Shape({ shape }: { readonly shape: HeroShape }) {
@@ -44,7 +72,7 @@ function Shape({ shape }: { readonly shape: HeroShape }) {
   }
 }
 
-export function HeroGlyph({ shape, color, size = 48 }: HeroGlyphProps) {
+export function HeroGlyph({ shape, role, color, size = 48 }: HeroGlyphProps) {
   return (
     <svg
       aria-hidden="true"
@@ -52,11 +80,13 @@ export function HeroGlyph({ shape, color, size = 48 }: HeroGlyphProps) {
       focusable="false"
       height={size}
       role="presentation"
+      data-role={role?.toLowerCase()}
       style={{ color }}
       viewBox="0 0 64 64"
       width={size}
     >
       <Shape shape={shape} />
+      {role && <RoleFrame role={role} />}
     </svg>
   );
 }

@@ -5,9 +5,11 @@
 
 ## Findings and usability updates
 
-The reported first-time-player pain points and fixes are recorded in [`docs/playtests.md`](docs/playtests.md): role-counter arrows now explain which role wins, the current and round-by-round first picker are visible, and available counters to the coach's revealed hero are highlighted. The number of independent first-time testers and the count who completed a round unaided were not supplied, so the five-person study is not claimed complete.
+The earlier first-time-player pain points and fixes are recorded in [`docs/playtests.md`](docs/playtests.md): role-counter arrows now explain which role wins, the current and round-by-round first picker are visible, and available counters to the coach's revealed hero are highlighted. Five respondents (A–E) have now supplied additional shared feedback; individual observations and the count who completed a round unaided are still not supplied, so the 4-of-5 completion criterion remains unverified.
 
 The mobile verification screenshot exposed intrinsic-width clipping in the roster and role diagram at `375×812`. `src/styles.css` now allows the draft/grid children to shrink and lets the role list wrap; the replacement screenshot is [`docs/screens/phase-6-draft-guidance.png`](docs/screens/phase-6-draft-guidance.png).
+
+The A–E follow-up adds an original role matchup matrix, a four-step illustrated tutorial, role-grouped roster cards with role-specific SVG framing, softened counter labels, and mobile spacing/fullscreen handling. The 12-second timer remains unchanged because the approved scoring rule is based on 36 total pick seconds; changing it would require a separately approved scoring revision. Fullscreen now uses standard or WebKit APIs when available and disables the control with an explicit unavailable label otherwise.
 
 ## Reliability stress test
 
@@ -20,6 +22,9 @@ The mobile verification screenshot exposed intrinsic-width clipping in the roste
 
 - Loaded the production build at `http://127.0.0.1:4174/` in Chrome, then disabled network access.
 - The initial load recorded seven requests, all same-origin local assets (document, JavaScript, CSS, and self-hosted fonts). Offline, the pick timeout, seeded auto-pick, Normal coach response, and round result all completed. The request count stayed at seven, with no external or post-load requests.
+- Follow-up check on the rebuilt production preview at `http://127.0.0.1:4175/`: loaded the page at `375×812` and awaited all four font faces online, including Inter 600, before disconnecting. Eight same-origin asset requests completed successfully; offline Start Game and player pick/lock added no requests.
+- The four-step guide was navigated forward and backward offline at `375×812`; its final Start Game action opened the draft without a network request.
+- This follow-up exercised Chrome viewport emulation, not a physical phone. iOS fullscreen behavior is feature-detected and is not claimed as physically retested.
 - This confirms offline continuation in Chrome against a local production preview. The full planned Chrome/Safari/Firefox laptop-and-phone matrix is not complete.
 
 ## Security and privacy review
@@ -31,16 +36,18 @@ The mobile verification screenshot exposed intrinsic-width clipping in the roste
 
 ## Verification
 
-- `npm test`: 70 tests passed (including the 50-series stress test).
+- `npm test`: 75 tests passed (including the 50-series stress test and follow-up UI/fullscreen coverage).
 - `npm run lint`: passed.
 - `npm run build`: passed, including strict TypeScript typecheck.
 - `npm audit`: zero vulnerabilities.
 - The mobile draft was rechecked at `375×812`; the hero grid fits its 347 px content width, and all five role names/arrows are visible in the replacement screenshot.
+- Follow-up viewport checks at `375×812` and `812×375` found no horizontal overflow. After scrolling, the role cycle remained at the top and Lock In remained within the viewport in both orientations.
+- Fullscreen API detection/fallback behavior is unit-tested. A real iPhone fullscreen check was not performed; browser/device-matrix work remains open.
 - See [`docs/playtests.md`](docs/playtests.md) for the dated stress and offline methods.
 
 ## Quality gate 6
 
-- [ ] At least 4 of 5 first-time testers finish a round unaided; the required participant count and per-tester evidence are still missing.
+- [ ] At least 4 of 5 first-time testers finish a round unaided; five respondents (A–E) are confirmed, but per-tester unaided completion evidence is still missing.
 - [x] 50 consecutive automated playthroughs complete without crashes or stuck states.
 - [x] Offline continuation works after initial load with no post-load runtime requests in the production-preview network log.
 - [x] The secrets and privacy review is recorded in `NOTES.md`.

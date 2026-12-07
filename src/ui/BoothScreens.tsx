@@ -1,6 +1,7 @@
 import {
   useEffect,
   useRef,
+  useState,
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
@@ -9,6 +10,7 @@ import {
 } from "react";
 import { APP_TITLE, GAME_COPY } from "../content/strings";
 import type { LeaderboardEntry } from "../booth/leaderboard";
+import { RoleMatchupChart } from "./RoleMatchupChart";
 
 interface AttractScreenProps {
   readonly entries: readonly LeaderboardEntry[];
@@ -78,6 +80,14 @@ export function LeaderboardScreen({ entries, onReturnToReady }: LeaderboardScree
 
 export function HowToDialog({ onClose, onStartGame }: HowToDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [activeStep, setActiveStep] = useState(0);
+  const steps = [
+    { title: GAME_COPY.howToObjectiveTitle, copy: GAME_COPY.howToObjective },
+    { title: GAME_COPY.howToCounterTitle, copy: GAME_COPY.howToCounter },
+    { title: GAME_COPY.howToPickTitle, copy: GAME_COPY.howToPick },
+    { title: GAME_COPY.howToRoundTitle, copy: GAME_COPY.howToRound },
+  ];
+  const step = steps[activeStep];
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement
@@ -106,7 +116,7 @@ export function HowToDialog({ onClose, onStartGame }: HowToDialogProps) {
 
   return (
     <dialog
-      aria-describedby="how-to-steps"
+      aria-describedby="how-to-step-copy"
       aria-labelledby="how-to-title"
       aria-modal="true"
       className="operator-reset-dialog how-to-dialog"
@@ -126,20 +136,100 @@ export function HowToDialog({ onClose, onStartGame }: HowToDialogProps) {
         <p className="eyebrow">{GAME_COPY.howToPlay}</p>
         <h2 id="how-to-title">{GAME_COPY.howToTitle}</h2>
       </header>
-      <ol className="how-to-list" id="how-to-steps">
-        <li>{GAME_COPY.howToCounter}</li>
-        <li>{GAME_COPY.howToPick}</li>
-        <li>{GAME_COPY.howToLockout}</li>
+      <p aria-live="polite" className="how-to-progress">
+        {GAME_COPY.tutorialStep(activeStep + 1, steps.length)}
+      </p>
+      <div className="how-to-step">
+        <TutorialIllustration step={activeStep} />
+        <h3 aria-live="polite">{step.title}</h3>
+        <p aria-live="polite" id="how-to-step-copy">{step.copy}</p>
+      </div>
+      <ol aria-label={GAME_COPY.howToProgress} className="how-to-step-indicators">
+        {steps.map((candidate, index) => (
+          <li aria-current={index === activeStep ? "step" : undefined} key={candidate.title}>
+            <span>{index + 1}</span>
+          </li>
+        ))}
       </ol>
       <div className="how-to-actions">
         <button className="button-secondary" onClick={onClose} type="button">
           {GAME_COPY.skipHowTo}
         </button>
-        <button className="button-primary" onClick={onStartGame} type="button">
-          {GAME_COPY.startGame}
-        </button>
+        <div className="how-to-step-actions">
+          <button
+            className="button-secondary"
+            disabled={activeStep === 0}
+            onClick={() => setActiveStep((current) => Math.max(0, current - 1))}
+            type="button"
+          >
+            {GAME_COPY.previousStep}
+          </button>
+          {activeStep < steps.length - 1 ? (
+            <button
+              className="button-primary"
+              onClick={() => setActiveStep((current) => Math.min(steps.length - 1, current + 1))}
+              type="button"
+            >
+              {GAME_COPY.nextStep}
+            </button>
+          ) : (
+            <button className="button-primary" onClick={onStartGame} type="button">
+              {GAME_COPY.startGame}
+            </button>
+          )}
+        </div>
       </div>
     </dialog>
+  );
+}
+
+function TutorialIllustration({ step }: { readonly step: number }) {
+  if (step === 1) {
+    return <RoleMatchupChart />;
+  }
+
+  if (step === 0) {
+    return (
+      <svg aria-hidden="true" className="tutorial-visual" focusable="false" viewBox="0 0 360 112">
+        <text className="tutorial-visual-title" x="180" y="22" textAnchor="middle">FIRST TO TWO ROUNDS</text>
+        {[1, 2, 3].map((round) => (
+          <g key={round} transform={`translate(${48 + (round - 1) * 112} 42)`}>
+            <rect height="42" rx="8" width="88" />
+            <text textAnchor="middle" x="44" y="17">ROUND {round}</text>
+            <circle className={round < 3 ? "tutorial-round-win" : "tutorial-round-pending"} cx="44" cy="30" r="5" />
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
+  if (step === 2) {
+    return (
+      <svg aria-hidden="true" className="tutorial-visual" focusable="false" viewBox="0 0 360 112">
+        <rect height="66" rx="12" width="116" x="8" y="24" />
+        <text className="tutorial-visual-title" textAnchor="middle" x="66" y="50">YOU PICK</text>
+        <text textAnchor="middle" x="66" y="70">Choose · lock in</text>
+        <path d="M132 57h84m-12-12 12 12-12 12" />
+        <circle className="tutorial-timer" cx="276" cy="57" r="34" />
+        <text className="tutorial-visual-title" textAnchor="middle" x="276" y="54">12s</text>
+        <text textAnchor="middle" x="276" y="72">then coach</text>
+      </svg>
+    );
+  }
+
+  return (
+    <svg aria-hidden="true" className="tutorial-visual" focusable="false" viewBox="0 0 360 112">
+      {[1, 2, 3].map((duel) => (
+        <g key={duel} transform={`translate(${20 + (duel - 1) * 116} 26)`}>
+          <rect height="56" rx="8" width="96" />
+          <text className="tutorial-visual-title" textAnchor="middle" x="48" y="21">DUEL {duel}</text>
+          <path d="M28 34h40" />
+          <circle cx="28" cy="44" r="4" />
+          <circle cx="68" cy="44" r="4" />
+        </g>
+      ))}
+      <text className="tutorial-visual-caption" textAnchor="middle" x="180" y="100">USED HEROES LOCK NEXT ROUND</text>
+    </svg>
   );
 }
 

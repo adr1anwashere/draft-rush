@@ -17,6 +17,11 @@ import {
 } from "./booth/leaderboard";
 import { getInactivityAction } from "./booth/inactivity";
 import {
+  getFullscreenElement,
+  supportsFullscreen,
+  toggleDocumentFullscreen,
+} from "./ui/fullscreen";
+import {
   continuePlaytestRound,
   pickPlaytestHero,
   startPlaytestSession,
@@ -62,6 +67,7 @@ export function App() {
   const [initialsError, setInitialsError] = useState("");
   const [boothMessage, setBoothMessage] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenAvailable, setFullscreenAvailable] = useState(false);
   const [isOperatorResetOpen, setIsOperatorResetOpen] = useState(false);
   const [isHowToOpen, setIsHowToOpen] = useState(false);
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
@@ -177,11 +183,17 @@ export function App() {
   }, [isActiveGame, screen, series.draftSeed]);
 
   useEffect(() => {
+    setFullscreenAvailable(supportsFullscreen(document));
+
     function updateFullscreenState() {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      setIsFullscreen(Boolean(getFullscreenElement(document)));
     }
     document.addEventListener("fullscreenchange", updateFullscreenState);
-    return () => document.removeEventListener("fullscreenchange", updateFullscreenState);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenState);
+    return () => {
+      document.removeEventListener("fullscreenchange", updateFullscreenState);
+      document.removeEventListener("webkitfullscreenchange", updateFullscreenState);
+    };
   }, []);
 
   useEffect(() => {
@@ -352,16 +364,12 @@ export function App() {
   }
 
   async function toggleFullscreen() {
-    if (!document.fullscreenEnabled || typeof document.documentElement.requestFullscreen !== "function") {
+    if (!supportsFullscreen(document)) {
       setBoothMessage(GAME_COPY.fullscreenUnavailable);
       return;
     }
     try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await document.documentElement.requestFullscreen();
-      }
+      await toggleDocumentFullscreen(document);
       setBoothMessage("");
     } catch {
       setBoothMessage(GAME_COPY.fullscreenFailed);
@@ -427,10 +435,13 @@ export function App() {
           </button>
           <button
             className="button-secondary booth-control"
+            disabled={!fullscreenAvailable}
             onClick={() => void toggleFullscreen()}
             type="button"
           >
-            {isFullscreen ? GAME_COPY.exitFullscreen : GAME_COPY.fullscreen}
+            {fullscreenAvailable
+              ? isFullscreen ? GAME_COPY.exitFullscreen : GAME_COPY.fullscreen
+              : GAME_COPY.fullscreenUnavailableLabel}
           </button>
         </div>
       </header>

@@ -2,7 +2,7 @@
 
 ## First-time-player feedback — 2026-12-07
 
-The user reported two recurring usability issues from first-time players. The number of participants and per-tester observations were not provided, so this records the feedback themes without claiming a five-person study is complete.
+The initial report covered two recurring first-time-player issues, but did not identify participant count or per-tester outcomes. The later A–E report below supplies a five-respondent count and additional themes, but still does not establish how many completed a round unaided.
 
 1. **Role counters were hard to remember.** Players had trouble recalling `Guard → Striker → Assassin → Control → Scout → Guard` and which role beats the next. The draft already showed the sequence, but did not make the arrow meaning explicit.
 2. **Opening pick priority was unclear.** Players could not tell whether they or the Normal coach opened each round under `rotating-counter`.
@@ -14,6 +14,27 @@ The user reported two recurring usability issues from first-time players. The nu
 - Added a subtle `Counters Coach` label to available heroes that counter the coach's already-visible pick in the same slot.
 - A `375×812` visual check exposed intrinsic-width clipping inside the roster even though the document width appeared correct. Constrained the draft/grid children to their available width and allowed the role cycle to wrap; the retest fits the hero grid within 347 px and shows all five roles and arrows.
 - Captured the corrected mobile draft at [`docs/screens/phase-6-draft-guidance.png`](screens/phase-6-draft-guidance.png).
+
+## Follow-up feedback A–E — 2026-12-07
+
+The user supplied feedback from five respondents, labeled A–E. The notes below record shared themes; there is no per-person mapping or unaided-completion tally, so this does not by itself prove that four of five testers completed a round without help.
+
+1. **Role matchups should be faster to scan.** Add a compact original matrix in the draft and tutorial, with the player's role on rows and the opposing role on columns. Use arrows and text labels; the Pokémon type-chart reference is a layout analogy only—no Pokémon branding or art is used.
+2. **The guide needs a procedure, not a static list.** Replace the brief guide with four illustrated, navigable steps: objective, matchup reading, turn order/timer, and round result/No-Repeat rules. Keep Skip, Previous, and Next controls, and start only on the final `Start Game` action.
+3. **Roster scanning and role identity need stronger grouping.** Group heroes by role in the existing desktop 4×3 roster where practical, and add original role-specific geometry to each SVG glyph: block frame for Guard, directional form for Striker, crossing edges for Assassin, concentric/symmetric geometry for Control, and an arrow form for Scout. Use `WON` wording in round/series results.
+4. **Mobile spacing and fullscreen need clearer behavior.** Give controls and cards more breathing room on narrow screens, keep the role guidance and Lock In action sticky while scrolling, and hide the transformed decorative arena background that expanded the shell's internal scroll width. Use standard and WebKit fullscreen APIs when present; if the phone browser does not expose a page-fullscreen API, disable the control and label fullscreen as unavailable rather than pretending fullscreen began.
+5. **Timer and counter emphasis.** Retain the 12-second pick timer: the approved scoring formula allocates 36 seconds across three picks, so changing to 15 seconds would also change a locked scoring rule and requires a separate approval/retune. Keep the contextual counter cue after the coach's role is visible, but reduce its green treatment to a muted outlined label.
+
+These are implementation decisions based on the provided themes, not a claim that the respondents retested or approved the revised UI.
+
+## Follow-up verification — 2026-12-07
+
+- `npm test`: 75 tests passed; `npm run lint` and `npm run build` (including strict typecheck) passed.
+- At `375×812` and `812×375`, the rendered page width matched the viewport. After scrolling, the role/counter strip stayed near the shell top and Lock In stayed inside the viewport.
+- Offline check used the local production preview. All eight document, bundle, stylesheet, favicon, and font requests completed from the local origin before disconnecting; a subsequent pick/lock did not increase the request count.
+- On the offline `375×812` view, navigated through all four tutorial steps, returned with Previous, and used the final Start Game action to open the draft.
+- Fullscreen standard/WebKit fallback and unsupported-browser state are unit-tested; iPhone fullscreen has not been physically retested. The broader Chrome/Safari/Firefox laptop-and-phone matrix is incomplete.
+- The 12-second timer remains unchanged pending approval of any scoring-rule revision; counter highlighting is retained as a subdued outlined label after the coach's pick becomes visible.
 
 ## Offline feedback
 
@@ -35,5 +56,6 @@ The user reports that browser offline checks had no issues. The browser/device m
 ## Verification
 
 - Draft UI and engine regression tests cover both opening-side messages, all three round openers using the seeded engine order, explicit role-arrow guidance, and counter labels only when a coach pick is visible.
-- The 50-series stress test and production offline evidence are recorded above; final project-wide check totals are recorded in `DOCUMENTATION-Phase 6-.md` after verification.
+- Follow-up coverage checks the accessible 5×5 role matrix, role-grouped roster order, four tutorial steps, winner wording, and standard/WebKit fullscreen feature detection.
+- The 50-series stress test and production offline evidence are recorded above; final project-wide check totals are recorded in `DOCUMENTATION-Phase 6-.md`.
 - At `375×812`, the corrected draft displays the compact role sequence, current first-picker banner, and `R1` / `R2` / `R3` opener summary without clipped roster content.

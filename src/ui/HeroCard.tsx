@@ -30,7 +30,8 @@ export function HeroCard({
   return (
     <button
       aria-pressed={selected}
-      className={`hero-card${selected ? " is-selected" : ""}${countersCoach ? " is-coach-counter" : ""}`}
+      className={`hero-card${selected ? " is-selected" : ""}`}
+      data-role={hero.role.toLowerCase()}
       disabled={!available}
       onFocus={onFocus}
       onClick={onSelect}
@@ -38,7 +39,7 @@ export function HeroCard({
       tabIndex={tabIndex}
       type="button"
     >
-      <HeroGlyph color={hero.color} shape={hero.shape} size={48} />
+      <HeroGlyph color={hero.color} role={hero.role} shape={hero.shape} size={48} />
       <span className="hero-name">{hero.name}</span>
       <span className="hero-role">{hero.role}</span>
       <span className="hero-counter">
