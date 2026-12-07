@@ -1,63 +1,72 @@
-import { ROLES, roleBeats, type Role } from "../engine/roles";
+import { ROLES, type Role } from "../engine/roles";
 import { GAME_COPY } from "../content/strings";
 
-const ROLE_ABBREVIATIONS: Record<Role, string> = {
-  Guard: "GUA",
-  Striker: "STR",
-  Assassin: "ASS",
-  Control: "CTL",
-  Scout: "SCT",
+const ROLE_NODES: Record<Role, { readonly x: number; readonly y: number }> = {
+  Guard: { x: 180, y: 32 },
+  Striker: { x: 306, y: 100 },
+  Assassin: { x: 254, y: 222 },
+  Control: { x: 106, y: 222 },
+  Scout: { x: 54, y: 100 },
 };
+
+const ROLE_CYCLE_ARROWS: readonly { readonly from: Role; readonly path: string }[] = [
+  { from: "Guard", path: "M 224 45 L 260 78" },
+  { from: "Striker", path: "M 307 118 L 269 199" },
+  { from: "Assassin", path: "M 205 222 L 155 222" },
+  { from: "Control", path: "M 91 205 L 65 123" },
+  { from: "Scout", path: "M 100 83 L 140 51" },
+];
 
 export function RoleMatchupChart() {
   return (
     <section aria-labelledby="role-matchup-title" className="role-matchup-chart">
       <div className="role-matchup-heading">
-        <h3 id="role-matchup-title">{GAME_COPY.roleMatchups}</h3>
-        <p>{GAME_COPY.roleMatchupAxes}</p>
+        <h3 id="role-matchup-title">{GAME_COPY.roleCycleDiagramTitle}</h3>
+        <p>{GAME_COPY.roleCycleDiagramHint}</p>
       </div>
-      <table aria-describedby="role-matchup-legend">
-        <caption>{GAME_COPY.roleMatchupCaption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{GAME_COPY.yourRole}</th>
-            {ROLES.map((role) => (
-              <th aria-label={role} key={role} scope="col" title={role}>
-                {ROLE_ABBREVIATIONS[role]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {ROLES.map((rowRole) => (
-            <tr key={rowRole}>
-              <th scope="row">{rowRole}</th>
-              {ROLES.map((columnRole) => {
-                const beats = roleBeats(rowRole, columnRole);
-                const losesTo = roleBeats(columnRole, rowRole);
-                const outcome = beats ? "advantage" : losesTo ? "disadvantage" : "even";
-                const symbol = beats ? "↑" : losesTo ? "↓" : "=";
-                const label = beats
-                  ? GAME_COPY.roleMatchupWin(rowRole, columnRole)
-                  : losesTo
-                    ? GAME_COPY.roleMatchupLoss(rowRole, columnRole)
-                    : GAME_COPY.roleMatchupEven(rowRole, columnRole);
-
-                return (
-                  <td aria-label={label} className={`matchup-${outcome}`} key={columnRole}>
-                    <span aria-hidden="true">{symbol}</span>
-                  </td>
-                );
-              })}
-            </tr>
+      <svg
+        aria-label={GAME_COPY.roleCycleDiagramLabel}
+        className="role-cycle-diagram"
+        role="img"
+        viewBox="0 0 360 260"
+      >
+        <defs>
+          <marker
+            id="role-cycle-arrowhead"
+            markerHeight="8"
+            markerWidth="8"
+            orient="auto"
+            refX="8"
+            refY="4"
+            viewBox="0 0 8 8"
+          >
+            <path d="M 0 0 L 8 4 L 0 8 z" />
+          </marker>
+        </defs>
+        <g aria-hidden="true">
+          {ROLE_CYCLE_ARROWS.map(({ from, path }) => (
+            <path
+              className="role-cycle-arrow"
+              d={path}
+              key={from}
+              markerEnd="url(#role-cycle-arrowhead)"
+            />
           ))}
-        </tbody>
-      </table>
-      <ul aria-label={GAME_COPY.roleMatchupLegend} className="role-matchup-legend" id="role-matchup-legend">
-        <li className="matchup-advantage">↑ {GAME_COPY.advantage}</li>
-        <li className="matchup-disadvantage">↓ {GAME_COPY.disadvantage}</li>
-        <li className="matchup-even">= {GAME_COPY.even}</li>
-      </ul>
+          {ROLES.map((role) => (
+            <g
+              className="role-cycle-node"
+              key={role}
+              transform={`translate(${ROLE_NODES[role].x} ${ROLE_NODES[role].y})`}
+            >
+              <rect height="34" rx="10" width="92" x="-46" y="-17" />
+              <text dominantBaseline="middle" textAnchor="middle">{role}</text>
+            </g>
+          ))}
+          <text className="role-cycle-center-label" textAnchor="middle" x="180" y="133">
+            {GAME_COPY.roleCycleArrowMeaning}
+          </text>
+        </g>
+      </svg>
     </section>
   );
 }

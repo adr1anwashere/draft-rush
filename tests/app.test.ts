@@ -113,12 +113,25 @@ describe("keyboard hero roster", () => {
     expect(markup).toContain("You Pick First");
     expect(markup).toContain("Arrow = beats");
     expect(markup).not.toContain("Counters Coach");
-    expect(markup).toContain("Role matchup chart");
-    expect(markup).toContain("Bastion");
-    expect(markup.indexOf("Bastion")).toBeLessThan(markup.indexOf("Prism"));
-    expect(markup.indexOf("Prism")).toBeLessThan(markup.indexOf("Shard"));
-    expect(markup.indexOf("Shard")).toBeLessThan(markup.indexOf("Orbit"));
-    expect(markup.indexOf("Orbit")).toBeLessThan(markup.indexOf("Vector"));
+    expect(markup).toContain("Role counter cycle");
+    expect(
+      [...markup.matchAll(/class="hero-name">([^<]+)<\/span>/g)].map(([, name]) => name),
+    ).toEqual([
+      "Prism",
+      "Nova",
+      "Comet",
+      "Bastion",
+      "Vector",
+      "Shard",
+      "Fang",
+      "Monolith",
+      "Pulse",
+      "Orbit",
+      "Echo",
+      "Weave",
+    ]);
+    expect(markup.match(/class="hero-glyph"/g)).toHaveLength(12);
+    expect(markup).not.toContain("hero-role-frame");
     expect(markup.match(/<button[^>]*data-role="guard"/g)).toHaveLength(2);
     expect(markup.match(/<button[^>]*data-role="striker"/g)).toHaveLength(3);
     expect(markup.match(/<button[^>]*data-role="assassin"/g)).toHaveLength(2);
@@ -154,7 +167,9 @@ describe("draft guidance", () => {
 
     expect(markup).toContain("You Pick First");
     expect(markup.match(/Counters Coach/g)).toHaveLength(2);
-    expect(markup).toContain("aria-label=\"Guard has an advantage over Striker\"");
+    expect(markup).toContain(
+      'aria-label="Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard."',
+    );
     expect(markup).not.toContain("is-coach-counter");
     expect(markup).toContain("aria-label=\"Round-by-round pick order\"");
     expect(markup).toContain("aria-current=\"step\"");
@@ -173,15 +188,17 @@ describe("draft guidance", () => {
   });
 });
 
-describe("role matchup chart", () => {
-  it("renders all 25 role matchups with accessible outcomes", () => {
+describe("role counter cycle diagram", () => {
+  it("renders the five-role pentagon and explains the complete cycle accessibly", () => {
     const markup = renderToStaticMarkup(createElement(RoleMatchupChart));
 
-    expect(markup.match(/<td /g)).toHaveLength(25);
-    expect(markup).toContain("Guard has an advantage over Striker");
-    expect(markup).toContain("Striker is countered by Guard");
-    expect(markup).toContain("Assassin and Scout are even");
-    expect(markup).toContain("Role matchup outcomes");
+    expect(markup).toContain('viewBox="0 0 360 260"');
+    expect(markup.match(/class="role-cycle-arrow"/g)).toHaveLength(5);
+    expect(markup.match(/class="role-cycle-node"/g)).toHaveLength(5);
+    expect(markup).toContain(
+      'aria-label="Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard."',
+    );
+    expect(markup).not.toContain("<table");
   });
 });
 

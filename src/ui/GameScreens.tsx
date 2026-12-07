@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { getAvailableHeroesForSide, type CompletedRound, type SeriesState } from "../engine/series";
-import { getHero, HEROES, type HeroId } from "../engine/heroes";
-import { ROLES, roleBeats } from "../engine/roles";
+import { getHero, type HeroId } from "../engine/heroes";
+import { roleBeats } from "../engine/roles";
 import type { Side } from "../engine/types";
 import { getCoachNoteKind } from "../engine/coachNote";
 import { COACH_NOTE_COPY, GAME_COPY } from "../content/strings";
@@ -9,7 +9,21 @@ import { HeroCard } from "./HeroCard";
 import { DuelReveal, PickOrderGuide, RoleCycle, TeamSlots, TimerRing } from "./GameComponents";
 import { RoleMatchupChart } from "./RoleMatchupChart";
 
-const ROSTER_HEROES = ROLES.flatMap((role) => HEROES.filter((hero) => hero.role === role));
+const ROSTER_HERO_IDS: readonly HeroId[] = [
+  "prism",
+  "nova",
+  "comet",
+  "bastion",
+  "vector",
+  "shard",
+  "fang",
+  "monolith",
+  "pulse",
+  "orbit",
+  "echo",
+  "weave",
+];
+const ROSTER_HEROES = ROSTER_HERO_IDS.map(getHero);
 
 interface DraftScreenProps {
   readonly series: SeriesState;

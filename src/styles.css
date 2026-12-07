@@ -538,13 +538,6 @@ ol {
   stroke-width: 1.8;
 }
 
-.hero-role-frame {
-  fill: none;
-  opacity: 0.38;
-  stroke: currentColor;
-  stroke-width: 1.2;
-}
-
 .hero-name {
   max-width: 100%;
   overflow: hidden;
@@ -680,84 +673,44 @@ ol {
   text-transform: uppercase;
 }
 
-.role-matchup-heading p,
-.role-matchup-chart caption {
+.role-matchup-heading p {
   color: var(--text-muted);
   font-size: 0.65rem;
 }
 
-.role-matchup-chart table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 2px;
+.role-cycle-diagram {
+  display: block;
+  width: min(100%, 340px);
+  height: auto;
+  margin-inline: auto;
 }
 
-.role-matchup-chart caption {
-  padding-bottom: 2px;
-  text-align: left;
+.role-cycle-arrow {
+  fill: none;
+  stroke: var(--lime);
+  stroke-linecap: round;
+  stroke-width: 3;
 }
 
-.role-matchup-chart th,
-.role-matchup-chart td {
-  height: 25px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 2px;
-  text-align: center;
+.role-cycle-diagram marker path {
+  fill: var(--lime);
 }
 
-.role-matchup-chart th {
-  color: var(--text-soft);
-  font-size: 0.62rem;
+.role-cycle-node rect {
+  fill: var(--panel);
+  stroke: color-mix(in srgb, var(--lime) 48%, var(--line));
+  stroke-width: 1.5;
 }
 
-.role-matchup-chart th[scope="row"] {
-  width: 5rem;
-  text-align: left;
+.role-cycle-node text {
+  fill: var(--text-soft);
+  font: 600 11px "Chakra Petch", sans-serif;
 }
 
-.role-matchup-chart td {
-  font: 700 0.8rem "Chakra Petch", sans-serif;
-}
-
-.role-matchup-chart td.matchup-advantage {
-  border-color: color-mix(in srgb, var(--lime) 38%, var(--line));
-  color: var(--lime);
-  background: color-mix(in srgb, var(--lime) 10%, var(--panel));
-}
-
-.role-matchup-chart td.matchup-disadvantage {
-  border-color: color-mix(in srgb, var(--magenta) 38%, var(--line));
-  color: var(--magenta);
-  background: color-mix(in srgb, var(--magenta) 10%, var(--panel));
-}
-
-.role-matchup-chart td.matchup-even {
-  color: var(--text-muted);
-  background: var(--panel);
-}
-
-.role-matchup-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  padding: 0;
-  color: var(--text-soft);
-  font-size: 0.62rem;
-  list-style: none;
-}
-
-.role-matchup-legend .matchup-advantage {
-  color: var(--lime);
-}
-
-.role-matchup-legend .matchup-disadvantage {
-  color: var(--magenta);
-}
-
-.role-matchup-legend .matchup-even {
-  color: var(--text-muted);
+.role-cycle-center-label {
+  fill: var(--text-soft);
+  font: 600 9px "Chakra Petch", sans-serif;
+  text-transform: uppercase;
 }
 
 .pick-order-guide {
@@ -1342,15 +1295,6 @@ ol {
   .role-matchup-chart {
     gap: 3px;
     padding: 6px;
-  }
-
-  .role-matchup-chart th,
-  .role-matchup-chart td {
-    height: 28px;
-  }
-
-  .role-matchup-chart th[scope="row"] {
-    width: 4.5rem;
   }
 
   .result-screen {

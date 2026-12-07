@@ -143,7 +143,7 @@ export function TeamSlots({ side, picks, activeSide }: TeamSlotsProps) {
             <li className={`team-slot${pick ? " is-filled" : ""}`} key={slot}>
               {heroData ? (
                 <>
-                  <HeroGlyph color={heroData.color} role={heroData.role} shape={heroData.shape} size={34} />
+                  <HeroGlyph color={heroData.color} shape={heroData.shape} size={34} />
                   <span className="slot-copy">
                     <strong>{heroData.name}</strong>
                     <span>{heroData.role}</span>
@@ -239,7 +239,7 @@ function HeroSummary({
       className={`duel-hero duel-hero-${side}`}
       style={{ "--hero-color": hero.color } as CSSProperties}
     >
-      <HeroGlyph color={hero.color} role={hero.role} shape={hero.shape} size={36} />
+      <HeroGlyph color={hero.color} shape={hero.shape} size={36} />
       <span className="duel-hero-copy">
         <strong>{hero.name}</strong>
         <span>{hero.role}</span>

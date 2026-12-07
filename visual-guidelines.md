@@ -70,16 +70,16 @@ Every hero is defined by **shape + color + role label** (never color alone). Dra
 | Hero | Role | Shape | Color |
 |---|---|---|---|
 | Prism | Striker | triangle | `#22E3FF` |
-| Nova | Striker | four-point star | `#FFF27A` |
+| Nova | Striker | star | `#FFF27A` |
 | Comet | Striker | bolt | `#CFE8FF` |
 | Bastion | Guard | hexagon | `#FFB020` |
-| Monolith | Guard | slab | `#FF6B3D` |
+| Monolith | Guard | square | `#FF6B3D` |
 | Shard | Assassin | diamond | `#FF3CAC` |
 | Fang | Assassin | crescent | `#FF4D5E` |
-| Orbit | Control | ring | `#A98BFF` |
-| Echo | Control | double ring | `#2EF2B0` |
+| Orbit | Control | circle | `#A98BFF` |
+| Echo | Control | target | `#2EF2B0` |
 | Weave | Control | cross | `#FFC9A3` |
-| Vector | Scout | chevron | `#B6FF3B` |
+| Vector | Scout | arrow | `#B6FF3B` |
 | Pulse | Scout | pentagon | `#4D9BFF` |
 
 Rules: no two heroes share a shape; colors that are close (`#FF3CAC` and `#FF4D5E`, `#22E3FF` and `#4D9BFF`) must differ clearly in shape and label. Check the set with a color-blindness simulation. Keep hero art original and abstract.

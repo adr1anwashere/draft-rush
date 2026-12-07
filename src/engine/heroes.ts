@@ -19,16 +19,16 @@ export type HeroId = (typeof HERO_IDS)[number];
 
 export type HeroShape =
   | "triangle"
-  | "four-point-star"
+  | "star"
   | "bolt"
   | "hexagon"
-  | "slab"
+  | "square"
   | "diamond"
   | "crescent"
-  | "ring"
-  | "double-ring"
+  | "circle"
+  | "target"
   | "cross"
-  | "chevron"
+  | "arrow"
   | "pentagon";
 
 export interface Hero {
@@ -53,7 +53,7 @@ export const HEROES: readonly Hero[] = [
     id: "nova",
     name: "Nova",
     role: "Striker",
-    shape: "four-point-star",
+    shape: "star",
     color: "#FFF27A",
     power: 3,
   },
@@ -77,7 +77,7 @@ export const HEROES: readonly Hero[] = [
     id: "monolith",
     name: "Monolith",
     role: "Guard",
-    shape: "slab",
+    shape: "square",
     color: "#FF6B3D",
     power: 3,
   },
@@ -101,7 +101,7 @@ export const HEROES: readonly Hero[] = [
     id: "orbit",
     name: "Orbit",
     role: "Control",
-    shape: "ring",
+    shape: "circle",
     color: "#A98BFF",
     power: 3,
   },
@@ -109,7 +109,7 @@ export const HEROES: readonly Hero[] = [
     id: "echo",
     name: "Echo",
     role: "Control",
-    shape: "double-ring",
+    shape: "target",
     color: "#2EF2B0",
     power: 3,
   },
@@ -125,7 +125,7 @@ export const HEROES: readonly Hero[] = [
     id: "vector",
     name: "Vector",
     role: "Scout",
-    shape: "chevron",
+    shape: "arrow",
     color: "#B6FF3B",
     power: 3,
   },
