@@ -21,7 +21,7 @@ export const GAME_COPY = {
   howToCounterTitle: "Follow the role cycle",
   howToCounter: "Each arrow points from a role to the role it beats: Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout loops back to beat Guard.",
   howToPickTitle: "Pick in turn order",
-  howToPick: "Follow the First Pick banner. On your turn, choose an available hero and lock it in before the 12-second timer ends. If time runs out, the game chooses an available hero for you.",
+  howToPick: "Follow the First Pick banner. On your turn, choose an available hero and lock it in before time runs out: 15 seconds in Rounds 1 and 2, and 12 seconds in Round 3. If time runs out, the game chooses an available hero for you.",
   howToRoundTitle: "Win the round, then adapt",
   howToRound: "Each round has three paired duels. More duel wins take the round; a tied round goes to its first picker. Your heroes lock for you in later rounds, and a hero picked this round is unavailable to the other side.",
   tutorialStep: (current: number, total: number) => `Step ${current} of ${total}`,
@@ -54,8 +54,6 @@ export const GAME_COPY = {
   timeoutAnnouncement: (hero: string) =>
     `Time expired. ${hero} was auto-picked from your available heroes.`,
   lockIn: "Lock in pick",
-  roleCycle: "Role counters",
-  roleCycleHelp: "Each arrow points from a role to the role it beats; Scout loops back to Guard.",
   roleCycleArrowMeaning: "Arrow = beats",
   roleCycleDiagramTitle: "Role counter cycle",
   roleCycleDiagramHint: "Follow the arrows clockwise; Scout loops back to Guard.",

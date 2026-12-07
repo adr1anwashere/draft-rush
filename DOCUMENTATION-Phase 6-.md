@@ -7,9 +7,9 @@
 
 The earlier first-time-player pain points and fixes are recorded in [`docs/playtests.md`](docs/playtests.md): role-counter arrows now explain which role wins, the current and round-by-round first picker are visible, and available counters to the coach's revealed hero are highlighted. Five respondents (A–E) have now supplied additional shared feedback; individual observations and the count who completed a round unaided are still not supplied, so the 4-of-5 completion criterion remains unverified.
 
-The mobile verification at `375×812` exposed intrinsic-width clipping in the roster and role diagram. `src/styles.css` now allows the draft/grid children to shrink and lets the role list wrap. The refreshed evidence image shows the requested five-role pentagon cycle in the tutorial: [`docs/screens/phase-6-draft-guidance.png`](docs/screens/phase-6-draft-guidance.png).
+The mobile verification at `375×812` exposed intrinsic-width clipping in the roster and role diagram. `src/styles.css` now allows the draft/grid children to shrink and keeps the pentagon diagram within the roster width. The refreshed evidence image shows the requested five-role pentagon cycle in the tutorial: [`docs/screens/phase-6-draft-guidance.png`](docs/screens/phase-6-draft-guidance.png).
 
-The A–E follow-up adds a four-step illustrated tutorial, softened counter labels, and mobile spacing/fullscreen handling. The hero roster now uses the requested explicit 4×3 order and the original distinct simple emblems without additional role frames; role information remains in each card's text. The user clarified the role diagram should be a pentagon cycle, not a matrix: Guard → Striker → Assassin → Control → Scout → Guard. The 12-second timer remains unchanged because the approved scoring rule is based on 36 total pick seconds; changing it would require a separately approved scoring revision. Fullscreen now uses standard or WebKit APIs when available and disables the control with an explicit unavailable label otherwise.
+The A–E follow-up adds a four-step illustrated tutorial, softened counter labels, and mobile spacing/fullscreen handling. The hero roster now uses the requested explicit 4×3 order and the original distinct simple emblems without additional role frames; role information remains in each card's text. The role guidance uses the requested pentagon cycle, Guard → Striker → Assassin → Control → Scout → Guard. Following the user's 2026-12-07 request, the pick timer is 15 seconds in Rounds 1 and 2 and 12 seconds in Round 3; the per-round time bonus scales to the available 45- or 36-second maximum to preserve its 50-point cap. The compact linear counter strip has been removed from preparation and draft screens in favor of the pentagon diagram. On short phones, the full-size pentagon scrolls normally rather than covering hero cards; the Lock In action remains sticky. Fullscreen uses standard or WebKit APIs when available and disables the control with an explicit unavailable label otherwise.
 
 ## Reliability stress test
 
@@ -36,12 +36,12 @@ The A–E follow-up adds a four-step illustrated tutorial, softened counter labe
 
 ## Verification
 
-- `npm test`: 75 tests passed (including the 50-series stress test and follow-up UI/fullscreen coverage).
+- `npm test`: 80 tests passed (including the 50-series stress test and follow-up UI/fullscreen/timer coverage).
 - `npm run lint`: passed.
 - `npm run build`: passed, including strict TypeScript typecheck.
 - `npm audit`: zero vulnerabilities.
 - The mobile draft was rechecked at `375×812`; the hero grid fits its 347 px content width, and all five role names/arrows are visible in the replacement screenshot.
-- Follow-up viewport checks at `375×812` and `812×375` found no horizontal overflow. After scrolling, the role cycle remained at the top and Lock In remained within the viewport in both orientations.
+- Earlier follow-up viewport checks at `375×812` and `812×375` found no horizontal overflow. After removing the linear strip, a current `375×812` check confirms the full-size pentagon scrolls normally without covering hero cards, with Lock In remaining sticky and reachable.
 - Fullscreen API detection/fallback behavior is unit-tested. A real iPhone fullscreen check was not performed; browser/device-matrix work remains open.
 - See [`docs/playtests.md`](docs/playtests.md) for the dated stress and offline methods.
 

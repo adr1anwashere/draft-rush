@@ -7,7 +7,7 @@ Draft Rush is a local, browser-based hero-drafting game. Pick from an original 1
 ## Play
 
 - Start from the preparation screen; the pick timer and coach begin only after **Start Game**.
-- When it is your turn, choose an available hero and lock it in before the timer expires. The engine selects an available hero automatically on timeout.
+- When it is your turn, choose an available hero and lock it in before the timer expires: 15 seconds in Rounds 1 and 2, and 12 seconds in Round 3. The engine selects an available hero automatically on timeout.
 - Role cycle: Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard.
 - The No-Repeat rule locks heroes used in earlier rounds; a hero picked in the current round is unavailable to the other side.
 - Sound is muted by default. Scores and the sound preference are stored locally in this browser; no account is needed.

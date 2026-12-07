@@ -42,7 +42,7 @@ The Devpost/rules/eligibility item is user-confirmed. All five Phase 0 quality g
 
 - The Vite/React/strict-TypeScript scaffold and pure TypeScript rules engine are implemented on branch `phase-1-engine`; the game UI is still a placeholder.
 - The Phase 1 baseline hero power was `3` for all 12 heroes. Early Phase 2 tuning temporarily set `Vector` and `Pulse` to `2`; the final measured candidate returns every hero to `3` and records its role/AI valuation in `docs/balance-report.md`.
-- The blueprint caps the pick-time score at 50 per round but does not define its formula. The user approved `floor(50 × total player seconds remaining across three picks / 36)`, rounded once per round; 18 seconds gives 25 points (2026-12-06).
+- The blueprint caps the pick-time score at 50 per round but does not define its formula. The user approved a linear per-round bonus on 2026-12-06; after the 2026-12-07 timer update, picks allow 15 seconds in Rounds 1–2 and 12 seconds in Round 3. The bonus is `floor(50 × remaining player seconds / 45)` in Rounds 1–2 and `/ 36` in Round 3, rounded once per round.
 - Local checks pass: 28 tests, `96.94%` engine line coverage, lint, strict typecheck, and production build. GitHub Actions CI passed on 2026-12-06 for commit `4b612c3` ([run](https://github.com/adr1anwashere/draft-rush/actions/runs/47600132726)). `npm audit` reports zero vulnerabilities.
 - Installed app tool versions are recorded in `package.json` and `package-lock.json`: Vite `8.4.1`, React `19.3.1`, TypeScript `6.0.3`, Vitest `5.1.2`, and ESLint `10.16.0`.
 - `npm ci` warned that the optional `fsevents` install script was blocked by npm's install-script policy. The production build and local Vite server both worked; no vulnerability was reported.
@@ -86,3 +86,10 @@ The Devpost/rules/eligibility item is user-confirmed. All five Phase 0 quality g
 - The `src/` tree contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`, or hard-coded remote URL usage. The production offline check recorded seven initial same-origin local asset requests and no additional requests while offline; runtime game behavior is local.
 - The only browser persistence is the app's local leaderboard and settings in `localStorage`; there are no accounts, analytics, or tracking. External hosting is used only to serve the site, not as a runtime game service.
 - `npm audit` on 2026-12-07 reported zero vulnerabilities. The review did not inspect the ignored `.idea/` or `.junie/` contents for publication; neither directory is tracked or included in this closeout.
+
+## Phase 6 timer and role-guidance follow-up — 2026-12-07
+
+- The user requested 15 seconds per pick in Rounds 1 and 2, 12 seconds per pick in Round 3, and removal of the duplicate linear role-counter text from preparation and draft screens.
+- The implementation uses the selected round duration for timer display, pick validation, timeout defaults, and per-round time-bonus normalization. The pentagon diagram remains above the roster; on short phones it scrolls normally rather than covering hero cards, while Lock In remains sticky.
+- Verification: `npm test` (80 passing), `npm run lint`, and `npm run build` (including typecheck) passed. Local 375×812 browser inspection confirmed 15 seconds on the first pick, no duplicate role list, no chart/card overlap while scrolling, and no horizontal overflow.
+- This follow-up remains local and unpublished; no commit or deployment was made. Phase 6's unaided-play tally and full browser/device matrix remain outstanding.

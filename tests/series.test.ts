@@ -224,7 +224,7 @@ describe("best-of-three draft state machine", () => {
       applySeriesAction(createSeries(3), {
         type: "pick",
         heroId: "bastion",
-        secondsRemaining: 13,
+        secondsRemaining: 16,
       }),
     ).toThrow(InvalidActionError);
   });
@@ -275,7 +275,26 @@ describe("best-of-three draft state machine", () => {
 
     state = applySeriesAction(state, { type: "continue" });
     expect(getRoundStarter(3)).toBe("player");
-    for (let pickIndex = 0; pickIndex < 6; pickIndex += 1) {
+    const firstThirdRoundSide = getCurrentDrafter(state);
+    const firstThirdRoundHero = getAvailableHeroesForSide(state, firstThirdRoundSide)[0];
+    if (!firstThirdRoundHero) {
+      throw new Error("A legal third-round pick must be available.");
+    }
+    expect(() =>
+      applySeriesAction(state, {
+        type: "pick",
+        heroId: firstThirdRoundHero.id,
+        secondsRemaining: 13,
+      }),
+    ).toThrow(InvalidActionError);
+    state = applySeriesAction(state, {
+      type: "pick",
+      heroId: firstThirdRoundHero.id,
+      secondsRemaining: 12,
+    });
+    expect(state.picks[0]?.secondsRemaining).toBe(12);
+
+    for (let pickIndex = 1; pickIndex < 6; pickIndex += 1) {
       const side = getCurrentDrafter(state);
       expect(getAvailableHeroesForSide(state, side).length).toBeGreaterThan(0);
       const available = getAvailableHeroesForSide(state, side)[0];

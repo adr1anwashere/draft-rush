@@ -7,7 +7,7 @@ import {
   type SeriesState,
 } from "../engine/series";
 import type { HeroId } from "../engine/heroes";
-import { PICK_TIMER_SECONDS } from "../engine/scoring";
+import { getPickTimerSeconds } from "../engine/scoring";
 
 export interface PlaytestSession {
   readonly series: SeriesState;
@@ -25,7 +25,7 @@ export function startPlaytestSession(seed: number): PlaytestSession {
 export function pickPlaytestHero(
   session: PlaytestSession,
   heroId: HeroId,
-  secondsRemaining = PICK_TIMER_SECONDS,
+  secondsRemaining = getPickTimerSeconds(session.series.rounds.length + 1),
 ): PlaytestSession {
   if (
     session.series.phase !== "drafting" ||

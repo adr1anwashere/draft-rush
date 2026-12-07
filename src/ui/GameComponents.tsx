@@ -7,7 +7,7 @@ import {
 } from "../engine/series";
 import type { DuelResult } from "../engine/duel";
 import { getHero, type Hero } from "../engine/heroes";
-import { ROLES, roleAdvantage } from "../engine/roles";
+import { roleAdvantage } from "../engine/roles";
 import type { Side } from "../engine/types";
 import { GAME_COPY } from "../content/strings";
 import { HeroGlyph } from "./HeroGlyph";
@@ -83,12 +83,13 @@ export function PickOrderGuide({ series, roundNumber }: PickOrderGuideProps) {
 
 interface TimerRingProps {
   readonly seconds: number;
+  readonly duration: number;
 }
 
-export function TimerRing({ seconds }: TimerRingProps) {
+export function TimerRing({ seconds, duration }: TimerRingProps) {
   const radius = 30;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - seconds / 12);
+  const offset = circumference * (1 - seconds / duration);
 
   return (
     <div
@@ -162,27 +163,6 @@ export function TeamSlots({ side, picks, activeSide }: TeamSlotsProps) {
             </li>
           );
         })}
-      </ol>
-    </section>
-  );
-}
-
-export function RoleCycle() {
-  return (
-    <section aria-label={GAME_COPY.roleCycle} className="role-cycle">
-      <div className="role-cycle-heading">
-        <p>{GAME_COPY.roleCycle}</p>
-        <span>{GAME_COPY.roleCycleArrowMeaning}</span>
-      </div>
-      <ol aria-label={GAME_COPY.roleCycleHelp}>
-        {ROLES.map((role, index) => (
-          <li key={role}>
-            <span>{role}</span>
-            <span aria-hidden="true" className="cycle-arrow">
-              {index === ROLES.length - 1 ? "↺" : "→"}
-            </span>
-          </li>
-        ))}
       </ol>
     </section>
   );

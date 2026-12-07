@@ -3,7 +3,7 @@ import { GAME_COPY } from "./content/strings";
 import { createGameSoundPlayer } from "./audio/synth";
 import { getHero, type HeroId } from "./engine/heroes";
 import { getCurrentDrafter } from "./engine/series";
-import { PICK_TIMER_SECONDS } from "./engine/scoring";
+import { getPickTimerSeconds } from "./engine/scoring";
 import type { Side } from "./engine/types";
 import {
   DEFAULT_MUTED,
@@ -73,7 +73,7 @@ export function App() {
   const [selectedHeroId, setSelectedHeroId] = useState<HeroId | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [error, setError] = useState("");
-  const [timer, setTimer] = useState({ turnKey: "0-0", seconds: PICK_TIMER_SECONDS });
+  const [timer, setTimer] = useState({ turnKey: "0-0", seconds: getPickTimerSeconds(1) });
   const { series } = session;
   const isStarted = screen === "playing";
   const activeSide: Side =
@@ -81,12 +81,12 @@ export function App() {
   const isPlayerTurn =
     isStarted && series.phase === "drafting" && activeSide === "player";
   const turnKey = `${series.rounds.length}-${series.picks.length}`;
-  const remainingSeconds =
-    timer.turnKey === turnKey ? timer.seconds : PICK_TIMER_SECONDS;
   const roundNumber =
     series.phase === "drafting"
       ? series.rounds.length + 1
       : (series.rounds.at(-1)?.roundNumber ?? 1);
+  const remainingSeconds =
+    timer.turnKey === turnKey ? timer.seconds : getPickTimerSeconds(roundNumber);
   const latestRound = series.rounds.at(-1);
   const canEnterScore =
     isStarted &&
@@ -158,7 +158,7 @@ export function App() {
         setError("");
         setTimer({
           turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
-          seconds: PICK_TIMER_SECONDS,
+          seconds: getPickTimerSeconds(1),
         });
         lastActivityRef.current = Date.now();
       } else if (action === "reset-game") {
@@ -173,7 +173,7 @@ export function App() {
         setError("");
         setTimer({
           turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
-          seconds: PICK_TIMER_SECONDS,
+          seconds: getPickTimerSeconds(1),
         });
         lastActivityRef.current = Date.now();
       }
@@ -202,7 +202,7 @@ export function App() {
     }
 
     if (timer.turnKey !== turnKey) {
-      setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
+      setTimer({ turnKey, seconds: getPickTimerSeconds(roundNumber) });
       return;
     }
 
@@ -269,7 +269,7 @@ export function App() {
 
   function startGame() {
     setIsHowToOpen(false);
-    setTimer({ turnKey, seconds: PICK_TIMER_SECONDS });
+    setTimer({ turnKey, seconds: getPickTimerSeconds(roundNumber) });
     setScreen("playing");
     setBoothMessage("");
   }
@@ -281,7 +281,7 @@ export function App() {
     setIsHowToOpen(false);
     setTimer({
       turnKey: `${newSession.series.rounds.length}-${newSession.series.picks.length}`,
-      seconds: PICK_TIMER_SECONDS,
+      seconds: getPickTimerSeconds(1),
     });
     setSelectedHeroId(null);
     setAnnouncement("");
@@ -392,7 +392,7 @@ export function App() {
     setBoothMessage(cleared ? "" : GAME_COPY.storageUnavailable);
     setTimer({
       turnKey: `${freshSession.series.rounds.length}-${freshSession.series.picks.length}`,
-      seconds: PICK_TIMER_SECONDS,
+      seconds: getPickTimerSeconds(1),
     });
     lastActivityRef.current = Date.now();
   }

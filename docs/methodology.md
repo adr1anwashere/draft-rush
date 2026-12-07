@@ -4,9 +4,9 @@
 
 Draft Rush is a deterministic best-of-three hero draft against a Normal coach. The roster has twelve heroes in five roles: Guard, Striker, Assassin, Control, and Scout. The cycle is Guard → Striker → Assassin → Control → Scout → Guard; a role counters the next role in that cycle.
 
-Each round contains three paired duels. Heroes selected in an earlier round are locked for that side, and a hero picked in the current round is unavailable to the opponent. Each player pick has a 12-second limit; expiration uses the engine's seeded legal auto-pick. Round initiative resolves a tied duel count. The series ends when a side wins two rounds.
+Each round contains three paired duels. Heroes selected in an earlier round are locked for that side, and a hero picked in the current round is unavailable to the opponent. Each pick has a 15-second limit in Rounds 1 and 2 and a 12-second limit in Round 3; expiration uses the engine's seeded legal auto-pick. Round initiative resolves a tied duel count. The series ends when a side wins two rounds.
 
-Hero powers are currently `3` for all heroes. A role counter adds `+0.5` to the countering hero and `-0.5` to the countered hero; neutral matchups add no role adjustment. The approved time bonus is applied once per round as `floor(50 × total player seconds remaining / 36)`.
+Hero powers are currently `3` for all heroes. A role counter adds `+0.5` to the countering hero and `-0.5` to the countered hero; neutral matchups add no role adjustment. The time bonus is applied once per round as `floor(50 × total player seconds remaining / round maximum)`, where the maximum is 45 seconds in Rounds 1–2 and 36 seconds in Round 3.
 
 ## Coach policies
 

@@ -11,7 +11,7 @@ import {
   InitialsEntryPanel,
   OperatorResetDialog,
 } from "../src/ui/BoothScreens";
-import { PickOrderGuide } from "../src/ui/GameComponents";
+import { PickOrderGuide, TimerRing } from "../src/ui/GameComponents";
 import { DraftScreen } from "../src/ui/GameScreens";
 import { RoleMatchupChart } from "../src/ui/RoleMatchupChart";
 
@@ -21,7 +21,13 @@ describe("game preparation screen", () => {
 
     expect(markup).toContain("Ready when you are");
     expect(markup).toContain("Start Game");
-    expect(markup).toContain("Role counters");
+    expect(markup).toContain("Role counter cycle");
+    expect(markup).toContain(
+      'aria-label="Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard."',
+    );
+    expect(markup).not.toContain('class="role-cycle"');
+    expect(markup).not.toContain("1. Guard");
+    expect(markup).not.toContain("Guard → Striker → Assassin → Control → Scout");
     expect(markup).toContain("No-Repeat rule");
     expect(markup).toContain("Hold the Draft Rush logo for 3 seconds");
     expect(markup).toContain("Fullscreen unavailable");
@@ -43,6 +49,9 @@ describe("game preparation screen", () => {
     expect(markup).toContain("Quick-start tutorial");
     expect(markup).toContain("Win two rounds");
     expect(markup).toContain("Step 1 of 4");
+    expect(GAME_COPY.howToPick).toContain(
+      "15 seconds in Rounds 1 and 2, and 12 seconds in Round 3",
+    );
     expect(markup).toContain('aria-label="Tutorial steps"');
     expect(markup).toContain("tutorial-visual");
     expect(markup).toContain("disabled=\"\"");
@@ -111,9 +120,11 @@ describe("keyboard hero roster", () => {
     expect([...markup.matchAll(/<button[^>]*tabindex="0"/g)]).toHaveLength(1);
     expect([...markup.matchAll(/<button[^>]*tabindex="-1"/g)]).toHaveLength(11);
     expect(markup).toContain("You Pick First");
-    expect(markup).toContain("Arrow = beats");
-    expect(markup).not.toContain("Counters Coach");
     expect(markup).toContain("Role counter cycle");
+    expect(markup).not.toContain('class="role-cycle"');
+    expect(markup).not.toContain("1. Guard");
+    expect(markup).not.toContain("Guard → Striker → Assassin → Control → Scout");
+    expect(markup).not.toContain("Counters Coach");
     expect(
       [...markup.matchAll(/class="hero-name">([^<]+)<\/span>/g)].map(([, name]) => name),
     ).toEqual([
@@ -137,6 +148,22 @@ describe("keyboard hero roster", () => {
     expect(markup.match(/<button[^>]*data-role="assassin"/g)).toHaveLength(2);
     expect(markup.match(/<button[^>]*data-role="control"/g)).toHaveLength(3);
     expect(markup.match(/<button[^>]*data-role="scout"/g)).toHaveLength(2);
+  });
+});
+
+describe("draft timer ring", () => {
+  it("uses the full ring for the current round's timer duration", () => {
+    const earlyRound = renderToStaticMarkup(
+      createElement(TimerRing, { duration: 15, seconds: 15 }),
+    );
+    const finalRound = renderToStaticMarkup(
+      createElement(TimerRing, { duration: 12, seconds: 12 }),
+    );
+
+    expect(earlyRound).toContain('aria-label="15 seconds left to pick"');
+    expect(finalRound).toContain('aria-label="12 seconds left to pick"');
+    expect(earlyRound).toContain("stroke-dashoffset:0");
+    expect(finalRound).toContain("stroke-dashoffset:0");
   });
 });
 
@@ -170,6 +197,7 @@ describe("draft guidance", () => {
     expect(markup).toContain(
       'aria-label="Guard beats Striker, Striker beats Assassin, Assassin beats Control, Control beats Scout, and Scout beats Guard."',
     );
+    expect(markup).not.toContain('class="role-cycle"');
     expect(markup).not.toContain("is-coach-counter");
     expect(markup).toContain("aria-label=\"Round-by-round pick order\"");
     expect(markup).toContain("aria-current=\"step\"");

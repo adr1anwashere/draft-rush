@@ -25,7 +25,7 @@ Create the Vite, React, strict TypeScript scaffold and implement the core rules 
 
 ## Approved scoring interpretation
 
-The blueprint sets a maximum 50-point time bonus per round but does not define its scaling. The implementation sums the player's remaining seconds across the three picks (12 seconds maximum each, 36 total), then awards `floor(50 × remainingSeconds / 36)` once for the round. For example, 18 seconds remaining in total gives 25 points; 36 seconds gives 50; zero gives 0. The user approved this linear, per-round interpretation on 2026-12-06; it is not a series-wide bonus.
+The blueprint sets a maximum 50-point time bonus per round but does not define its scaling. The Phase 1 baseline summed the player's remaining seconds across three 12-second picks (36 total) and awarded `floor(50 × remainingSeconds / 36)` once per round; the user approved this linear, per-round interpretation on 2026-12-06. Following the user's 2026-12-07 timer update, Rounds 1 and 2 allow 15 seconds per pick (45 total), while Round 3 allows 12 seconds per pick (36 total). The current bonus is normalized to each round's maximum (`floor(50 × remainingSeconds / 45)` in Rounds 1–2 and `/ 36` in Round 3), preserving the 50-point cap; it is not a series-wide bonus.
 
 ## Quality gate 1 status
 

@@ -26,7 +26,7 @@ Implement Easy, Normal, and Hard policies behind one seeded interface; run repro
 
 ## Approved time-bonus interpretation carried from Phase 1
 
-The current scoring code awards `floor(50 × total player seconds remaining / 36)` once per round. Each of the player's three picks allows up to 12 seconds, so the aggregate maximum is 36 seconds; 18 seconds remaining gives 25 points. The user approved this linear per-round formula on 2026-12-06.
+The user approved a linear per-round time bonus on 2026-12-06. Following the 2026-12-07 timer update, each pick allows 15 seconds in Rounds 1 and 2 and 12 seconds in Round 3. The current score normalizes remaining player pick time to the round's available maximum (45 seconds in Rounds 1–2, 36 seconds in Round 3) and awards `floor(50 × remainingSeconds / roundMaximum)` once per round, preserving a 50-point cap.
 
 ## Quality gate 2 status
 

@@ -2,11 +2,12 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { getAvailableHeroesForSide, type CompletedRound, type SeriesState } from "../engine/series";
 import { getHero, type HeroId } from "../engine/heroes";
 import { roleBeats } from "../engine/roles";
+import { getPickTimerSeconds } from "../engine/scoring";
 import type { Side } from "../engine/types";
 import { getCoachNoteKind } from "../engine/coachNote";
 import { COACH_NOTE_COPY, GAME_COPY } from "../content/strings";
 import { HeroCard } from "./HeroCard";
-import { DuelReveal, PickOrderGuide, RoleCycle, TeamSlots, TimerRing } from "./GameComponents";
+import { DuelReveal, PickOrderGuide, TeamSlots, TimerRing } from "./GameComponents";
 import { RoleMatchupChart } from "./RoleMatchupChart";
 
 const ROSTER_HERO_IDS: readonly HeroId[] = [
@@ -51,7 +52,7 @@ export function ReadyScreen({ onStartGame, onShowHowTo }: ReadyScreenProps) {
       </header>
 
       <div className="ready-guidance">
-        <RoleCycle />
+        <RoleMatchupChart />
         <p className="ready-rule">{GAME_COPY.noRepeatRule}</p>
       </div>
 
@@ -158,10 +159,9 @@ export function DraftScreen({
               <p className="muted-copy">{GAME_COPY.noRepeatRule}</p>
               <PickOrderGuide roundNumber={roundNumber} series={series} />
             </div>
-            <TimerRing seconds={remainingSeconds} />
+            <TimerRing duration={getPickTimerSeconds(roundNumber)} seconds={remainingSeconds} />
           </div>
 
-          <RoleCycle />
           <RoleMatchupChart />
 
           <div

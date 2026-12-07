@@ -92,11 +92,11 @@ Rules: no two heroes share a shape; colors that are close (`#FF3CAC` and `#FF4D5
 
 - **Hero card (150 x 172):** shape (56 px), name, a role chip, and a "Beats X" line. States: *default* (`--panel`, 1 px `--line`), *selected* (`--panel-raised`, 2 px hero-color border, glow), *locked* (dimmed to 50%, a lock icon and "USED R1"), and *taken* (dimmed, tagged "YOU" or "AI"). Locked and taken cards are not interactive and are announced as unavailable.
 - **Slot (100 px tall):** filled (hero shape, name, role) or empty (a dashed 2 px border and "Your pick"). The AI side shows "Thinking..." while it picks.
-- **Timer ring (76 px):** a cyan ring with the seconds left in the center. In the last 3 seconds it turns amber and the number pulses once per second (not under reduced motion).
+- **Timer ring (76 px):** a cyan ring with the seconds left in the center: 15 seconds per pick in Rounds 1–2 and 12 seconds in Round 3. In the last 3 seconds it turns amber and the number pulses once per second (not under reduced motion).
 - **Round pips:** a small circle per round: filled lime (won), filled magenta (lost), outlined (not played).
 - **Buttons:** *primary* (cyan fill, dark text, soft glow), *secondary* (2 px cyan outline), *disabled* (muted). Heights 48-64, radius 12, Chakra Petch 17-18.
 - **Role chip:** 12 px text, 1 px `--line` border, radius 8.
-- **Counter-cycle strip:** the five roles joined by arrows, centered below the board.
+- **Role-counter pentagon:** show the five-role cycle with arrows that identify which role beats the next; do not duplicate it with a linear text row.
 - **Banner:** the win and result text (Chakra Petch 72+) with glow in lime (win) or magenta (loss).
 - **Coach's note card:** `--panel`, a cyan "COACH'S NOTE" label, and one or two sentences at 17 px.
 - **Leaderboard:** five rows (rank, initials, score); the new entry is highlighted with a cyan border and glow.
@@ -111,7 +111,7 @@ Glow is for the title, win states, and the selected card **only**.
 |---|---|
 | **Attract** | Small kicker line, the title (glow), the one-line promise, five floating heroes, a large "TAP TO START" button, and three quick facts (best of 3, no repeats, no account) |
 | **How-to (overlay)** | One screen: the cycle, "pick before the timer," and the lockout rule. Skippable |
-| **Draft** | Top bar (round, pips, timer, lock count); your panel (left), the hero grid (center, 4 x 3 for 12 heroes), the AI panel (right); the counter-cycle strip; a coach tip and the "LOCK IN" button |
+| **Draft** | Top bar (round, pips, timer, lock count); your panel (left), the hero grid (center, 4 x 3 for 12 heroes), the AI panel (right); the role-counter pentagon above the roster; a coach tip and the "LOCK IN" button |
 | **Round result** | Round label, the win banner, pips, three duel rows (your hero, a verdict, the AI's hero, with the reason), the coach's note, and "NEXT ROUND" |
 | **Series result** | The series banner, the score and stats, the rank name, and the leaderboard with an initials entry; "PLAY AGAIN" and "SAVE SCORE" |
 

@@ -6,7 +6,7 @@ import {
   getAvailableHeroesForSide,
   getCurrentDrafter,
 } from "../src/engine/series";
-import { PICK_TIMER_SECONDS } from "../src/engine/scoring";
+import { getPickTimerSeconds } from "../src/engine/scoring";
 import {
   continuePlaytestRound,
   pickPlaytestHero,
@@ -40,7 +40,7 @@ describe("local playtest session", () => {
     expect(nextSession.series.picks[0]).toMatchObject({
       side: "player",
       heroId: selected.id,
-      secondsRemaining: 12,
+      secondsRemaining: 15,
     });
     expect(nextSession.series.picks[1]).toMatchObject({
       side: "coach",
@@ -100,6 +100,15 @@ describe("local playtest session", () => {
     expect(session.series.rounds.length).toBeGreaterThanOrEqual(2);
     expect(session.series.rounds.length).toBeLessThanOrEqual(3);
 
+    for (const round of session.series.rounds) {
+      const duration = getPickTimerSeconds(round.roundNumber);
+      expect(
+        round.picks
+          .filter((pick) => pick.side === "player")
+          .map((pick) => pick.secondsRemaining),
+      ).toEqual([duration, duration, duration]);
+    }
+
     for (const side of ["player", "coach"] as const) {
       const sidePicks = session.series.rounds.flatMap((round) =>
         round.picks.filter((pick) => pick.side === side).map((pick) => pick.heroId),
@@ -136,7 +145,11 @@ describe("local playtest session", () => {
           if (!selected) {
             throw new Error("The player should have an available hero during a draft.");
           }
-          session = pickPlaytestHero(session, selected.id, PICK_TIMER_SECONDS - 1);
+          session = pickPlaytestHero(
+            session,
+            selected.id,
+            getPickTimerSeconds(session.series.rounds.length + 1) - 1,
+          );
         }
         playerTurns += 1;
       }

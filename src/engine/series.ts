@@ -3,7 +3,7 @@ import { getAvailableHeroes, type HeroPick } from "./lockout";
 import { nextRandom, randomIndex } from "./rng";
 import { resolveRound, type RoundResult } from "./round";
 import {
-  PICK_TIMER_SECONDS,
+  getPickTimerSeconds,
   POINTS_PER_SERIES_WIN,
   scoreRound,
   type RoundScore,
@@ -209,9 +209,12 @@ function pickHero(
   if (state.phase !== "drafting") {
     throw new InvalidActionError("Heroes can only be picked during a draft.");
   }
-  const time = secondsRemaining ?? PICK_TIMER_SECONDS;
-  if (!Number.isFinite(time) || time < 0 || time > PICK_TIMER_SECONDS) {
-    throw new InvalidActionError("Pick time remaining must be between 0 and 12 seconds.");
+  const pickTimerSeconds = getPickTimerSeconds(state.rounds.length + 1);
+  const time = secondsRemaining ?? pickTimerSeconds;
+  if (!Number.isFinite(time) || time < 0 || time > pickTimerSeconds) {
+    throw new InvalidActionError(
+      `Pick time remaining must be between 0 and ${pickTimerSeconds} seconds.`,
+    );
   }
   const side = getCurrentDrafter(state);
   const available = getAvailableHeroesForSide(state, side);
@@ -244,7 +247,11 @@ function finishRound(
   const playerTeam = picks.filter((pick) => pick.side === "player").map((pick) => getHero(pick.heroId));
   const coachTeam = picks.filter((pick) => pick.side === "coach").map((pick) => getHero(pick.heroId));
   const result = resolveRound(playerTeam, coachTeam, starter);
-  const scoreBreakdown = scoreRound(result, picks satisfies readonly ScoringPick[]);
+  const scoreBreakdown = scoreRound(
+    result,
+    picks satisfies readonly ScoringPick[],
+    state.rounds.length + 1,
+  );
   const wins: SideWins = {
     ...state.wins,
     [result.winner]: state.wins[result.winner] + 1,
